@@ -1,0 +1,87 @@
+# Validation rules for deterministic QA (ingest/validate.py).
+# Deliberately excludes any memory_gb vs storage_gb equality check.
+
+memory_type_allowlist:
+  - LPDDR5
+  - LPDDR4x
+  - DDR4
+
+numeric_ranges:
+  power_min_w:
+    min: 1.0
+    max: 300.0
+  power_max_w:
+    min: 1.0
+    max: 300.0
+  power_super_min_w:
+    min: 1.0
+    max: 300.0
+  power_super_max_w:
+    min: 1.0
+    max: 300.0
+  poe_budget_w:
+    min: 0.0
+    max: 500.0
+  temp_op_min_c:
+    min: -60.0
+    max: 85.0
+  temp_op_max_c:
+    min: -20.0
+    max: 120.0
+  junction_max_c:
+    min: 50.0
+    max: 130.0
+  ttp_max_c:
+    min: 50.0
+    max: 130.0
+  ai_tops_int8_base:
+    min: 0.0
+    max: 5000.0
+  ai_tops_int8_super:
+    min: 0.0
+    max: 5000.0
+  memory_gb:
+    allowed_discrete_gb: [4, 8, 16, 32, 64, 128]
+
+thermal_rules:
+  # Keep Thermal Transfer Plate (ttp_max_c) strictly separate from junction (junction_max_c).
+  never_merge_ttp_and_junction: true
+  require_junction_gte_temp_op_max_on_modules: true
+
+core_fields_by_product_type:
+  module:
+    - product_name
+    - manufacturer
+    - ai_tops_int8_base
+    - memory_gb
+    - memory_type
+    - power_max_w
+  dev_kit:
+    - product_name
+    - manufacturer
+    - ai_tops_int8_base
+    - memory_gb
+    - memory_type
+    - power_max_w
+  carrier_system:
+    - product_name
+    - manufacturer
+    - compatible_modules
+    - power_input_v_min
+    - temp_op_min_c
+    - temp_op_max_c
+
+eol_policy:
+  known_eol_product_ids:
+    - neousys-nru-120s
+  exclude_from_default_filter: true
+
+flag_rules:
+  # Flag ai_tops_int8_base as NEEDS_REVIEW when basis (sparse/dense) is unknown.
+  flag_missing_ai_tops_basis: true
+  # Status escalation order: FAILED > NEEDS_REVIEW > PARTIAL > OK.
+  statuses:
+    - OK
+    - PARTIAL
+    - NEEDS_REVIEW
+    - FAILED
