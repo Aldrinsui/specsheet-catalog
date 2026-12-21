@@ -17,7 +17,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pytest openpyxl
       - name: Run pytest
-        run: python -m pytest
+        run: pytest
       - name: Verify zero AI or OCR imports in ingest/
         run: |
           ! grep -rn -i -E 'anthropic|openai|google\.generativeai|langchain|llama_index|tesseract|ocr|camelot' ingest/

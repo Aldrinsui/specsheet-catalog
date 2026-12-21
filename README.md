@@ -17,7 +17,7 @@ pip install -r requirements.txt pytest openpyxl
 python -m ingest --input data/datasheets --out output/catalog.xlsx --workers 4 --timeout 30
 
 # Run tests (32 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
-python -m pytest
+pytest
 
 # Regenerate demo/demo_queries.md directly from the deterministic catalog tools
 python -m demo.run_queries
