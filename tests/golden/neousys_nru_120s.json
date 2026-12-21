@@ -1,0 +1,562 @@
+{
+  "metadata": {
+    "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+    "sha256": "aa8c081756ba5c41e8a9273b5c4fdfbb424a9fedccbef00e62ea07fba3ffd707",
+    "page_count": 2,
+    "expected_raw_rows_count": 52,
+    "verified_by": "hand-verified directly from PDF via pdfplumber",
+    "verified_date": "2026-12-21",
+    "notes": "EOL 2-page partner system. Memory (32 GB) legitimately equals Onboard Storage (32 GB) — validator must NOT flag memory_gb vs storage_gb. Explicitly states AI Performance Basis = INT8 TOPS (dense). No Memory Type, PoE Total Power Budget, Junction Temperature, or TTP rows."
+  },
+  "expected_record": {
+    "product_id": "neousys-nru-120s",
+    "product_name": "NRU-120S",
+    "manufacturer": "Neousys",
+    "product_type": "carrier_system",
+    "product_line": "NRU-120S Series",
+    "lifecycle_status": "EOL",
+    "ai_tops_int8_base": 22.0,
+    "ai_tops_int8_super": null,
+    "ai_tops_basis": "dense",
+    "ai_fp4_tflops": null,
+    "fp32_tflops": 1.41,
+    "ai_tops_raw": "22 TOPS",
+    "cpu_cores": null,
+    "gpu_cuda_cores": null,
+    "tensor_cores": null,
+    "gpu_architecture": "",
+    "memory_gb": 32.0,
+    "memory_type": "",
+    "memory_bw_gbps": null,
+    "memory_bw_super_gbps": null,
+    "storage_gb": 32.0,
+    "power_min_w": null,
+    "power_max_w": 30.0,
+    "power_super_min_w": null,
+    "power_super_max_w": null,
+    "power_raw": "30 W",
+    "poe_budget_w": null,
+    "power_input_v_min": 8.0,
+    "power_input_v_max": 35.0,
+    "temp_op_min_c": -25.0,
+    "temp_op_max_c": 70.0,
+    "temp_op_raw": "-25 °C to 70 °C",
+    "junction_max_c": null,
+    "ttp_max_c": null,
+    "ethernet_ports": 4,
+    "ethernet_max_speed": "1GbE",
+    "poe_ports": 4,
+    "poe_standard": "802.3at",
+    "usb_ports": 4,
+    "can_ports": 1,
+    "serial_ports": 1,
+    "digital_io_channels": 7,
+    "m2_slots": 1,
+    "mpcie_slots": 1,
+    "hdmi": null,
+    "displayport": true,
+    "mipi_camera_inputs": null,
+    "gmsl_camera_inputs": null,
+    "wifi_bt": "Yes",
+    "cellular": "4G/LTE",
+    "form_factor": "",
+    "length_mm": 173.0,
+    "width_mm": 230.0,
+    "height_mm": 66.0,
+    "dimensions_raw": "173 × 230 × 66 mm",
+    "weight_g": 2700.0,
+    "ip_rating": "",
+    "humidity_rating": "10%~90%, non-condensing",
+    "cooling": "Fan/Fanless",
+    "jetpack_version": "JetPack 4.4",
+    "certifications": "CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G",
+    "compatible_modules": [
+      "jetson-agx-xavier-32gb"
+    ],
+    "extra_specs_json": "{}",
+    "source_pages": "p1: spec table; p2: spec table",
+    "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+    "extraction_status": "OK",
+    "validation_notes": []
+  },
+  "expected_absent_fields": [
+    "ai_tops_int8_super",
+    "ai_fp4_tflops",
+    "cpu_cores",
+    "gpu_cuda_cores",
+    "tensor_cores",
+    "gpu_architecture",
+    "memory_type",
+    "memory_bw_gbps",
+    "memory_bw_super_gbps",
+    "power_min_w",
+    "power_super_min_w",
+    "power_super_max_w",
+    "poe_budget_w",
+    "junction_max_c",
+    "ttp_max_c",
+    "hdmi",
+    "mipi_camera_inputs",
+    "gmsl_camera_inputs",
+    "ip_rating"
+  ],
+  "expected_raw_rows": [
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "PoE",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "mPCIe",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "CAN Bus",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slot",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slots (Key / Size)",
+      "raw_value": "M-key 2280",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "SIM Slot",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "USB Ports",
+      "raw_value": "4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital IO",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Serial COM",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "DisplayPort",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "PCIe Max Generation",
+      "raw_value": "3",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slot Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "CAN Port Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Ethernet Ports",
+      "raw_value": "4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "PoE Port Count",
+      "raw_value": "4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Mini-PCIe Slot Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital I/O Channels (Total)",
+      "raw_value": "7",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Serial Port Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Max Ethernet Speed",
+      "raw_value": "1GbE",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital Input Channels",
+      "raw_value": "3",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital Output Channels",
+      "raw_value": "4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "PoE Standard",
+      "raw_value": "802.3at",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "Power Input",
+      "raw_value": "8–35 V",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "Max Power Consumption",
+      "raw_value": "30 W",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Memory",
+      "raw_label": "Memory",
+      "raw_value": "32 GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Storage",
+      "raw_label": "Onboard Storage",
+      "raw_value": "32 GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Storage",
+      "raw_label": "2.5\" Drive Bays",
+      "raw_value": "2",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Cooling",
+      "raw_value": "Fan/Fanless",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Max Operating Temp (device)",
+      "raw_value": "70 °C",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Min Operating Temp (device)",
+      "raw_value": "-25 °C",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Operating Temp Condition",
+      "raw_value": "Depends on power mode, Depends on installed peripherals",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 1,
+      "section": "Identity",
+      "raw_label": "Manufacturer",
+      "raw_value": "Neousys",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Identity",
+      "raw_label": "Product Line",
+      "raw_value": "NRU-120S Series",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Identity",
+      "raw_label": "Lifecycle Status",
+      "raw_value": "EOL",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Software",
+      "raw_label": "SDK Support",
+      "raw_value": "JetPack 4.4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Ecosystem",
+      "raw_label": "Marketplace Listings",
+      "raw_value": "NVIDIA Jetson Marketplace",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Ecosystem",
+      "raw_label": "Partner Programs",
+      "raw_value": "NVIDIA Jetson Partner Network",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compliance",
+      "raw_label": "Certifications",
+      "raw_value": "CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Weight",
+      "raw_value": "2,700 g",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Shock Rating",
+      "raw_value": "MIL-STD-810G, Method 516.7, Procedure I",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Dimensions",
+      "raw_value": "173 × 230 × 66 mm",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Mounting Type",
+      "raw_value": "Wall mount",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Vibration Rating",
+      "raw_value": "MIL-STD-810G, Method 514.7, Category 4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max AI Performance (TOPS)",
+      "raw_value": "22 TOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "AI Performance Basis",
+      "raw_value": "INT8 TOPS (dense)",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max FP32 TFLOPS",
+      "raw_value": "1.41 TFLOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Connectivity",
+      "raw_label": "WiFi/Bluetooth",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Connectivity",
+      "raw_label": "Cellular",
+      "raw_value": "4G/LTE",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Modules",
+      "raw_value": "Jetson AGX Xavier 32GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Platforms",
+      "raw_value": "NVIDIA Jetson",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Module Families",
+      "raw_value": "Jetson AGX Xavier",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Neousys_NRU_120S_datasheet.pdf",
+      "page_number": 2,
+      "section": "Environmental",
+      "raw_label": "Humidity Rating",
+      "raw_value": "10%~90%, non-condensing",
+      "extraction_method": "structured_table"
+    }
+  ],
+  "e2e_checks": {
+    "exact_fields": [
+      "product_name",
+      "manufacturer",
+      "product_line",
+      "lifecycle_status",
+      "ai_tops_int8_base",
+      "ai_tops_basis",
+      "fp32_tflops",
+      "memory_gb",
+      "storage_gb",
+      "power_max_w",
+      "power_input_v_min",
+      "power_input_v_max",
+      "temp_op_min_c",
+      "temp_op_max_c",
+      "ethernet_ports",
+      "ethernet_max_speed",
+      "poe_ports",
+      "poe_standard",
+      "usb_ports",
+      "can_ports",
+      "serial_ports",
+      "digital_io_channels",
+      "m2_slots",
+      "mpcie_slots",
+      "displayport",
+      "length_mm",
+      "width_mm",
+      "height_mm",
+      "weight_g",
+      "cooling",
+      "jetpack_version",
+      "certifications"
+    ],
+    "compatible_module_tokens": [
+      "agx",
+      "xavier",
+      "32gb"
+    ]
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "metadata": {
+    "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+    "sha256": "bf1c08696719d7545710813d4268d8cb2a92be4b107bebabbe1b973f37ea8ede",
+    "page_count": 2,
+    "expected_raw_rows_count": 46,
+    "verified_by": "hand-verified directly from PDF via pdfplumber",
+    "verified_date": "2026-12-21",
+    "notes": "Active 2-page partner carrier system. Memory (8 GB) differs from Onboard Storage (128 GB). No Memory Type, AI Performance Basis, Junction Temperature, or TTP rows in the PDF table. Lists both base FP32 (1.56 TFLOPS) and Super-mode FP32 (2.4 TFLOPS)."
+  },
+  "expected_record": {
+    "product_id": "aetina-aib-mn33-s1",
+    "product_name": "AIB-MN33-S1",
+    "manufacturer": "Aetina",
+    "product_type": "carrier_system",
+    "product_line": "Mini Series",
+    "lifecycle_status": "Active",
+    "ai_tops_int8_base": 70.0,
+    "ai_tops_int8_super": 117.0,
+    "ai_tops_basis": "unknown",
+    "ai_fp4_tflops": null,
+    "fp32_tflops": 1.56,
+    "ai_tops_raw": "70 TOPS",
+    "cpu_cores": null,
+    "gpu_cuda_cores": null,
+    "tensor_cores": null,
+    "gpu_architecture": "",
+    "memory_gb": 8.0,
+    "memory_type": "",
+    "memory_bw_gbps": null,
+    "memory_bw_super_gbps": null,
+    "storage_gb": 128.0,
+    "power_min_w": null,
+    "power_max_w": 78.0,
+    "power_super_min_w": null,
+    "power_super_max_w": null,
+    "power_raw": "78 W",
+    "poe_budget_w": 30.0,
+    "power_input_v_min": 12.0,
+    "power_input_v_max": 24.0,
+    "temp_op_min_c": -25.0,
+    "temp_op_max_c": 80.0,
+    "temp_op_raw": "-25 °C to 80 °C",
+    "junction_max_c": null,
+    "ttp_max_c": null,
+    "ethernet_ports": 3,
+    "ethernet_max_speed": "1GbE",
+    "poe_ports": 2,
+    "poe_standard": "802.3af",
+    "usb_ports": 4,
+    "can_ports": 1,
+    "serial_ports": 1,
+    "digital_io_channels": 7,
+    "m2_slots": 3,
+    "mpcie_slots": null,
+    "hdmi": true,
+    "displayport": null,
+    "mipi_camera_inputs": 2,
+    "gmsl_camera_inputs": null,
+    "wifi_bt": "Yes",
+    "cellular": "5G",
+    "form_factor": "",
+    "length_mm": 128.0,
+    "width_mm": 96.75,
+    "height_mm": 27.44,
+    "dimensions_raw": "128 × 96.75 × 27.44 mm",
+    "weight_g": 164.0,
+    "ip_rating": "",
+    "humidity_rating": "95% @ 40°C (104°F) (non-condensing)",
+    "cooling": "",
+    "jetpack_version": "JetPack 6.2",
+    "certifications": "CE, FCC Class A, UKCA",
+    "compatible_modules": [
+      "jetson-orin-nx-8gb"
+    ],
+    "extra_specs_json": "{}",
+    "source_pages": "p1: spec table; p2: spec table",
+    "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+    "extraction_status": "NEEDS_REVIEW",
+    "validation_notes": []
+  },
+  "expected_absent_fields": [
+    "ai_fp4_tflops",
+    "cpu_cores",
+    "gpu_cuda_cores",
+    "tensor_cores",
+    "gpu_architecture",
+    "memory_type",
+    "memory_bw_gbps",
+    "memory_bw_super_gbps",
+    "power_min_w",
+    "power_super_min_w",
+    "power_super_max_w",
+    "junction_max_c",
+    "ttp_max_c",
+    "mpcie_slots",
+    "displayport",
+    "gmsl_camera_inputs",
+    "cooling",
+    "ip_rating"
+  ],
+  "expected_raw_rows": [
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "PoE",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "HDMI",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "CAN Bus",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slot",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slots (Key / Size)",
+      "raw_value": "B-key 3052, E-key 2230, M-key 2242",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "SIM Slot",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "USB Ports",
+      "raw_value": "4",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital IO",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Serial COM",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "MIPI Camera Inputs",
+      "raw_value": "2",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "M.2 Slot Count",
+      "raw_value": "3",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "CAN Port Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Ethernet Ports",
+      "raw_value": "3",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "PoE Port Count",
+      "raw_value": "2",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Digital I/O Channels (Total)",
+      "raw_value": "7",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Serial Port Count",
+      "raw_value": "1",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "I/O",
+      "raw_label": "Max Ethernet Speed",
+      "raw_value": "1GbE",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "PoE Standard",
+      "raw_value": "802.3af",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "Power Input",
+      "raw_value": "12–24 V",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "PoE Total Power Budget (W)",
+      "raw_value": "30 W",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Power",
+      "raw_label": "Max Power Consumption",
+      "raw_value": "78 W",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Memory",
+      "raw_label": "Memory",
+      "raw_value": "8 GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Storage",
+      "raw_label": "Onboard Storage",
+      "raw_value": "128 GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Max Operating Temp (device)",
+      "raw_value": "80 °C",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Min Operating Temp (device)",
+      "raw_value": "-25 °C",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Thermal",
+      "raw_label": "Operating Temp Condition",
+      "raw_value": "Depends on power mode",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Identity",
+      "raw_label": "Manufacturer",
+      "raw_value": "Aetina",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Identity",
+      "raw_label": "Product Line",
+      "raw_value": "Mini Series",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Identity",
+      "raw_label": "Lifecycle Status",
+      "raw_value": "Active",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Software",
+      "raw_label": "SDK Support",
+      "raw_value": "JetPack 6.2",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 1,
+      "section": "Ecosystem",
+      "raw_label": "Partner Programs",
+      "raw_value": "NVIDIA Jetson Partner Network",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compliance",
+      "raw_label": "Certifications",
+      "raw_value": "CE, FCC Class A, UKCA",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Weight",
+      "raw_value": "164 g",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Shock Rating",
+      "raw_value": "10 G, IEC 60068-2-27, half sine, 11 ms duration",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Dimensions",
+      "raw_value": "128 × 96.75 × 27.44 mm",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Mechanical",
+      "raw_label": "Vibration Rating",
+      "raw_value": "1 Grms, IEC 60068-2-64, random, 5 ~ 500 Hz, 1 hr/axis",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max AI Performance (TOPS)",
+      "raw_value": "70 TOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max FP32 TFLOPS",
+      "raw_value": "1.56 TFLOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max AI Performance, Super mode (TOPS)",
+      "raw_value": "117 TOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Performance",
+      "raw_label": "Max FP32 TFLOPS, Super mode",
+      "raw_value": "2.4 TFLOPS",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Connectivity",
+      "raw_label": "WiFi/Bluetooth",
+      "raw_value": "Yes",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Connectivity",
+      "raw_label": "Cellular",
+      "raw_value": "5G",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Modules",
+      "raw_value": "Jetson Orin NX 8GB",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Platforms",
+      "raw_value": "NVIDIA Jetson",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Compatibility",
+      "raw_label": "Compute Module Families",
+      "raw_value": "Jetson Orin NX",
+      "extraction_method": "structured_table"
+    },
+    {
+      "datasheet_filename": "Aetina_AIB_MN33_S1_datasheet.pdf",
+      "page_number": 2,
+      "section": "Environmental",
+      "raw_label": "Humidity Rating",
+      "raw_value": "95% @ 40°C (104°F) (non-condensing)",
+      "extraction_method": "structured_table"
+    }
+  ],
+  "e2e_checks": {
+    "exact_fields": [
+      "product_name",
+      "manufacturer",
+      "product_line",
+      "lifecycle_status",
+      "ai_tops_int8_base",
+      "ai_tops_int8_super",
+      "fp32_tflops",
+      "memory_gb",
+      "storage_gb",
+      "power_max_w",
+      "poe_budget_w",
+      "power_input_v_min",
+      "power_input_v_max",
+      "temp_op_min_c",
+      "temp_op_max_c",
+      "ethernet_ports",
+      "ethernet_max_speed",
+      "poe_ports",
+      "poe_standard",
+      "usb_ports",
+      "can_ports",
+      "serial_ports",
+      "digital_io_channels",
+      "m2_slots",
+      "hdmi",
+      "mipi_camera_inputs",
+      "length_mm",
+      "width_mm",
+      "height_mm",
+      "weight_g",
+      "jetpack_version",
+      "certifications"
+    ],
+    "compatible_module_tokens": [
+      "orin",
+      "nx",
+      "8gb"
+    ]
+  }
+}
