@@ -14,7 +14,7 @@ pip install -r requirements.txt pytest openpyxl
 # Place vendor PDFs in data/datasheets/ (git-ignored)
 python -m ingest --input data/datasheets --out output/catalog.xlsx --workers 4
 
-# Run tests (24 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
+# Run tests (27 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
 python -m pytest
 
 # Regenerate demo/demo_queries.md directly from the deterministic catalog tools
@@ -28,8 +28,8 @@ python -m demo.run_queries
 ```mermaid
 flowchart TD
     PDFs["Datasheet PDFs (data/datasheets/)"] --> Discover["discover.py (SHA-256 per PDF)"]
-    Discover --> CacheCheck{"staging/raw/sha256.json exists?"}
-    CacheCheck -- "Cache hit" --> Cache["RawBundle Cache (raw rows only)"]
+    Discover --> CacheCheck{"staging/raw/sha256_v1.json exists?"}
+    CacheCheck -- "Cache hit" --> Cache["RawBundle Cache (raw rows + extractor_version)"]
     CacheCheck -- "Cache miss" --> Pool["ProcessPoolExecutor (--workers N)"]
     Pool --> Extract["extractors/structured.py (pdfplumber tables)"]
     Extract --> AtomicWrite["stage.py (single-writer temp + os.replace)"]
@@ -59,7 +59,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **Workbook shape** | Wide `Catalog` (1 row/product) + long `Sources` + `Audit` | Single 100+ col sheet or relational DB only | Wide `Catalog` is easy for Sales reps to filter in Excel; rare specs live in `Sources` (`extra_specs:<label>`) instead of sparse columns. |
 | **Base vs. Super mode** | Separate columns (`ai_tops_int8_base`, `ai_tops_int8_super`, `power_super_max_w`) | One row per `(product, power_mode)` | Keeps 1 product = 1 row for side-by-side comparison; slightly harder for cross-mode SQL queries. |
-| **Cache boundary** | Cache only raw `RawBundle` JSON in `staging/raw/<sha256>.json` | Cache normalized `ProductRecord`s | Normalization, rules, and `alias_map.csv` always rerun from raw cache in ~2s without re-parsing PDFs. |
+| **Cache boundary** | Cache only raw `RawBundle` JSON in `staging/raw/<sha256>_v<version>.json` | Cache normalized `ProductRecord`s | Normalization, rules, and `alias_map.csv` always rerun from raw cache in ~2s without re-parsing PDFs, while bumping `EXTRACTOR_VERSION` invalidates stale extractions. |
 | **Extraction engine** | Deterministic `pdfplumber` table parser (no OCR/LLM) | LLM extraction or OCR on every page | Zero hallucination risk, reproducible, MIT-licensed; assumes datasheets expose structured tables. |
 | **Safety guardrails** | Enforced in code (`include_eol=False`, `"not in datasheet"`) + prompt | System prompt instructions alone | Prompt wording can drift; enforcing EOL filtering and missing-value refusals in `demo/tools.py` guarantees deterministic behavior. |
 | **Missing values** | Distinguishes `"not in datasheet"` vs blank (N/A) vs `NEEDS_REVIEW` | Backfilling or LLM guessing | Never invents specs; exposes uncertainty honestly on the Sales call (e.g., unstated TOPS sparse/dense basis). |
@@ -92,7 +92,8 @@ flowchart TD
 
 - **Reconciliation**: 20 PDFs discovered → 20 products written, 0 failed (`PASS`).
 - **Validation status**: 2 `OK`, 5 `PARTIAL`, 13 `NEEDS_REVIEW` (primarily NVIDIA datasheets that omit sparse vs. dense INT8 TOPS basis).
-- **Test suite**: 24/24 tests passing (`tests/test_golden.py`, `tests/test_resilience.py`, `tests/test_units.py`), including an AST check verifying zero AI/OCR imports in `ingest/`.
+- **Test suite**: 27/27 tests passing with PDFs present (17 pass, 10 PDF-dependent tests skip cleanly when absent), covering 4 visually verified golden PDFs, resilience (reconciliation, isolation, cache repair, versioned cache invalidation, N/A overwrite guard, `Sources.unit` provenance, AST no-AI import check), and unit parsers.
+- **Demo**: `demo/demo_queries.md` is generated deterministically from `demo/tools.py` over `output/catalog.xlsx`; the live LLM phrasing call has not been run here (no API key configured).
 
 ---
 

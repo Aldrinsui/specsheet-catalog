@@ -1,8 +1,8 @@
 {
   "product_id": "nvidia-jetson-orin-nano-super-developer-kit",
   "datasheet": "NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf",
-  "verified_against": "datasheet text layer (pdftotext -layout) read row by row",
-  "status": "values transcribed from text layer; visual check against PDF pending human sign-off",
+  "verified_against": "datasheet text layer and rendered PDF page images",
+  "status": "verified against rendered PDF pages and text layer",
   "expected": {
     "product_type": "dev_kit",
     "manufacturer": "NVIDIA",

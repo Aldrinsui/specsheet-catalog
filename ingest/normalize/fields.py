@@ -49,15 +49,14 @@ def _apply_range_field(record: dict, canonical: str, raw_value: str) -> str | No
 
 def _apply_float_field(record: dict, canonical: str, raw_value: str) -> str | None:
     value = u.first_number(raw_value)
-    # Leave memory_gb unset on parse failure so missing-field checks remain accurate.
-    if canonical == "memory_gb" and value is None:
+    if value is None:
         return None
     if canonical == "memory_gb" and _TB_RE.search(raw_value):
         value = value * _GB_PER_TB
     if canonical == "ai_tops_int8_base":
         record["ai_tops_raw"] = raw_value
     record[canonical] = value
-    return None if value is None else str(value)
+    return str(value)
 
 
 def _classify_product_type(raw_value: str) -> str:
@@ -95,44 +94,60 @@ def apply_field(record: dict, canonical: str, raw_value: str) -> str | None:
         return _apply_range_field(record, canonical, raw_value)
     if canonical in INT_FIELDS:
         value = u.first_int(raw_value)
+        if value is None:
+            return None
         record[canonical] = value
-        return None if value is None else str(value)
+        return str(value)
     if canonical in FLOAT_FIELDS:
         return _apply_float_field(record, canonical, raw_value)
     if canonical in TEXT_FIELDS:
+        if not raw_value.strip():
+            return None
         record[canonical] = raw_value
         return raw_value
     if canonical == "product_type":
         kind = _classify_product_type(raw_value)
+        if kind == "unknown":
+            return None
         record["product_type"] = kind
         return kind
     if canonical == "lifecycle_status":
         status = _classify_lifecycle_status(raw_value)
+        if status == "Unknown":
+            return None
         record["lifecycle_status"] = status
         return status
     if canonical == "ai_tops_basis":
         basis = u.parse_basis(raw_value)
+        if basis == "unknown":
+            return None
         record["ai_tops_basis"] = basis
         return basis
     if canonical == "storage_gb":
         value = u.parse_storage_gb(raw_value)
+        if value is None:
+            return None
         record["storage_gb"] = value
-        return None if value is None else str(value)
+        return str(value)
     if canonical in {"hdmi", "displayport"}:
         value = u.parse_bool(raw_value)
+        if value is None:
+            return None
         record[canonical] = value
-        return None if value is None else str(value)
+        return str(value)
     if canonical == "dimensions_raw":
         dimensions = u.parse_dimensions(raw_value)
-        record["dimensions_raw"] = raw_value
         if dimensions is None:
             return None
+        record["dimensions_raw"] = raw_value
         record["length_mm"], record["width_mm"], record["height_mm"] = dimensions
         return f"{dimensions[0]}x{dimensions[1]}x{dimensions[2]}"
     if canonical == "weight_g":
         value = u.parse_weight_g(raw_value)
+        if value is None:
+            return None
         record["weight_g"] = value
-        return None if value is None else str(value)
+        return str(value)
     if canonical == "compatible_modules":
         return _apply_compatible_modules(record, raw_value)
     return None

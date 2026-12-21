@@ -1,8 +1,8 @@
 # Catalog Evaluation Report (`output/catalog.xlsx` vs Datasheets)
 
 **Evaluated:** 2026-12-21  
-**Catalog inspected:** `/Users/aldrinjerry/Downloads/rf-build/output/catalog.xlsx` (read via Python stdlib `zipfile` + `xml.etree.ElementTree`; sheets: `Catalog` 20 data rows × 67 cols, `Sources` 466 data rows × 10 cols, `Audit` 20 data rows × 13 cols)  
-**Datasheets inspected:** `/Users/aldrinjerry/Downloads/Fde_Rapidflare/data/datasheets/*.pdf` (read via `pdfplumber` 0.11.9; all 14 sampled PDFs have 0 embedded images and 0 hyperlinks)  
+**Catalog inspected:** `output/catalog.xlsx` (read via Python stdlib `zipfile` + `xml.etree.ElementTree`; sheets: `Catalog` 20 data rows × 67 cols, `Sources` 466 data rows × 10 cols, `Audit` 20 data rows × 13 cols)  
+**Datasheets inspected:** `data/datasheets/*.pdf` (read via `pdfplumber` 0.11.9; all 14 sampled PDFs have 0 embedded images and 0 hyperlinks)  
 **Contracts checked:** `config/alias_map.csv`, `config/validation_rules.yaml`, `PLAN.md`
 
 ---
@@ -13,7 +13,7 @@ Per `PLAN.md`, the 4 golden products are:
 1. `nvidia-jetson-orin-nano-8gb` (module w/ Super mode)
 2. `aetina-aib-mn33-s1` (active partner carrier system)
 3. `neousys-nru-120s` (EOL partner carrier system)
-4. `nvidia-jetson-orin-nano-super-developer-kit` (selected dev kit from the 3 `dev_kit` products; `../rf-test` has no golden JSONs authored yet)
+4. `nvidia-jetson-orin-nano-super-developer-kit` (selected dev kit from the 3 `dev_kit` products; `tests/` has no golden JSONs authored yet)
 
 From the remaining 16 products (sorted by `product_id`), 10 random products were drawn with `random.Random(42).sample(remaining, 10)`:
 - `ai-blox-blox-mx1010-1`

@@ -81,3 +81,56 @@ def test_no_ai_or_ocr_imports_in_ingest():
                 if any(b in n.lower() for b in BANNED):
                     offenders.append(f"{py.relative_to(ROOT)}: {n}")
     assert offenders == []
+
+
+def test_unparsed_value_never_overwrites_valid_field():
+    from ingest.normalize.fields import apply_field
+
+    record: dict = {}
+    assert apply_field(record, "ethernet_ports", "4") == "4"
+    assert apply_field(record, "ethernet_ports", "N/A") is None
+    assert record["ethernet_ports"] == 4
+
+    assert apply_field(record, "storage_gb", "128 GB") == "128.0"
+    assert apply_field(record, "storage_gb", "N/A") is None
+    assert record["storage_gb"] == 128.0
+
+    assert apply_field(record, "weight_g", "164 g") == "164.0"
+    assert apply_field(record, "weight_g", "TBD") is None
+    assert record["weight_g"] == 164.0
+
+    assert apply_field(record, "dimensions_raw", "128 x 96.75 x 27.44 mm") == "128.0x96.75x27.44"
+    assert apply_field(record, "dimensions_raw", "N/A") is None
+    assert record["dimensions_raw"] == "128 x 96.75 x 27.44 mm"
+    assert record["length_mm"] == 128.0
+
+
+def test_cache_extractor_version_invalidates_stale_bundle(tmp_path):
+    from ingest.records import RawRow
+    from ingest.stage import RawBundle, read_raw, write_raw
+
+    bundle = RawBundle(
+        datasheet_filename="sample.pdf",
+        sha256="abc123",
+        extractor_version="1",
+        page_count=1,
+        title="Sample",
+        rows=[RawRow(datasheet_filename="sample.pdf", page_number=1, raw_label="Memory", raw_value="8 GB")],
+    )
+    write_raw(tmp_path, bundle)
+    assert read_raw(tmp_path, "abc123", extractor_version="1") is not None
+    assert read_raw(tmp_path, "abc123", extractor_version="2") is None
+
+
+@needs_pdfs
+def test_sources_unit_populated_from_alias_map(built_catalog):
+    by_field = {
+        s["field"]: s["unit"]
+        for s in built_catalog["sources"]
+        if s["product_id"] == "aetina-aib-mn33-s1" and s["confidence"] == "high"
+    }
+    assert by_field.get("memory_gb") == "GB"
+    assert by_field.get("power_max_w") == "W"
+    assert by_field.get("poe_budget_w") == "W"
+    assert by_field.get("temp_op_max_c") == "°C"
+    assert by_field.get("weight_g") == "g"

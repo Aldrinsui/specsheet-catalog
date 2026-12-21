@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pdfplumber
 
+EXTRACTOR_VERSION = "1"
 HEADER_TOKEN = "Spec type"
 _MIN_COLUMNS = 3
 _EXTRACTION_METHOD = "structured_table"

@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from ingest.discover import discover, sha256_file
 from ingest.export import write_run_report, write_unmapped, write_workbook
-from ingest.extractors.structured import extract_pdf
+from ingest.extractors.structured import EXTRACTOR_VERSION, extract_pdf
 from ingest.normalize.fields import apply_field
 from ingest.normalize.labels import LabelMap, load_label_map
 from ingest.records import (
@@ -271,6 +271,7 @@ def _load_or_extract_bundles(
             bundle = RawBundle(
                 datasheet_filename=pdf_path.name,
                 sha256=hashes[pdf_path],
+                extractor_version=EXTRACTOR_VERSION,
                 page_count=result["page_count"],
                 title=result["title"],
                 rows=[{**row, "datasheet_filename": pdf_path.name} for row in result["rows"]],

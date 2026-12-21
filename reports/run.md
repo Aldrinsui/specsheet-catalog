@@ -1,10 +1,10 @@
 # Pipeline & Test Run Report
 
 - **Date:** 2026-12-21
-- **Working repo:** `/Users/aldrinjerry/Downloads/rf-build` (branch `build`, commit `a02f375`)
-- **Python / pytest:** `/Users/aldrinjerry/Downloads/Fde_Rapidflare/.venv/bin/python` (Python 3.12.2), `/Users/aldrinjerry/Downloads/Fde_Rapidflare/.venv/bin/pytest` (pytest 9.2.0)
-- **Input:** `/Users/aldrinjerry/Downloads/Fde_Rapidflare/data/datasheets` (20 PDFs)
-- **Output:** `/Users/aldrinjerry/Downloads/rf-build/output/catalog.xlsx` (also wrote `output/run_report.md` and `output/unmapped_labels.csv` alongside it)
+- **Working repo:** `.`
+- **Python / pytest:** `python` (Python 3.12.2), `pytest` (pytest 9.2.0)
+- **Input:** `data/datasheets` (20 PDFs)
+- **Output:** `output/catalog.xlsx` (also wrote `output/run_report.md` and `output/unmapped_labels.csv` alongside it)
 - **Code/config/`STATUS.md` edits:** None
 
 ---
@@ -13,11 +13,11 @@
 
 ### `ingest`
 
-Command (cwd `/Users/aldrinjerry/Downloads/rf-build`):
+Command (cwd `.`):
 ```bash
-/Users/aldrinjerry/Downloads/Fde_Rapidflare/.venv/bin/python -m ingest \
-  --input /Users/aldrinjerry/Downloads/Fde_Rapidflare/data/datasheets \
-  --out /Users/aldrinjerry/Downloads/rf-build/output/catalog.xlsx
+python -m ingest \
+  --input data/datasheets \
+  --out output/catalog.xlsx
 ```
 
 - **Exit code:** `0`
@@ -28,11 +28,11 @@ discovered=20 products=20 failed=0 reconciliation=PASS
 - **Ingestion errors (`Audit.error_message`):** None (0 of 20 rows non-empty)
 - **Ingestion warnings (`Audit.warnings`):** None (0 of 20 rows non-empty)
 
-### `pytest` in `/Users/aldrinjerry/Downloads/rf-build`
+### `pytest` in `.`
 
-Command (cwd `/Users/aldrinjerry/Downloads/rf-build`):
+Command (cwd `.`):
 ```bash
-/Users/aldrinjerry/Downloads/Fde_Rapidflare/.venv/bin/pytest
+pytest
 ```
 
 - **Exit code:** `5` (pytest exit code for no tests collected)
@@ -40,25 +40,25 @@ Command (cwd `/Users/aldrinjerry/Downloads/rf-build`):
 ```text
 ============================= test session starts ==============================
 platform darwin -- Python 3.12.2, pytest-9.2.0, pluggy-1.7.0
-rootdir: /Users/aldrinjerry/Downloads/rf-build
+rootdir: .
 configfile: pyproject.toml
 collecting ... 
 collected 0 items                                                              
 
 =============================== warnings summary ===============================
 ../Fde_Rapidflare/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1810
-  /Users/aldrinjerry/Downloads/Fde_Rapidflare/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1810: PytestConfigWarning: No files were found in testpaths; consider removing or adjusting your testpaths configuration. Searching recursively from the current directory instead.
+  .venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1810: PytestConfigWarning: No files were found in testpaths; consider removing or adjusting your testpaths configuration. Searching recursively from the current directory instead.
     self.args, self.args_source = self._decide_args(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ============================== 1 warning in 0.01s ==============================
 ```
 
-### `/Users/aldrinjerry/Downloads/rf-test` Check
+### `.` Check
 
 - Branch/commit: `8038cc8 (HEAD -> tests, review, main) Wave 1: scaffold and contracts`
 - Contents: `PLAN.md`, `STATUS.md`, `pyproject.toml`, `requirements.txt`, `config/` (`alias_map.csv`, `ignore_labels.csv`, `validation_rules.yaml`), `ingest/` (`__init__.py`, `__main__.py`, `records.py`)
-- **Result:** No `tests/` directory and no test files exist in either `/Users/aldrinjerry/Downloads/rf-build` or `/Users/aldrinjerry/Downloads/rf-test` (`pyproject.toml` sets `testpaths = ["tests"]`).
+- **Result:** No `tests/` directory and no test files exist in either `.` or `.` (`pyproject.toml` sets `testpaths = ["tests"]`).
 
 ---
 
@@ -176,5 +176,5 @@ All 13 `NEEDS_REVIEW` products carry the same note:
 
 ## 4. Workspace Side-Effects Note
 
-- Running `ingest` in `/Users/aldrinjerry/Downloads/rf-build` updated the tracked output artifacts `output/catalog.xlsx` (32,265 → 32,271 bytes) and `output/run_report.md` (1-line diff: `Cache hits: 20 | fresh extractions: 0` → `Cache hits: 0 | fresh extractions: 20`). `output/unmapped_labels.csv` was unchanged.
+- Running `ingest` in `.` updated the tracked output artifacts `output/catalog.xlsx` (32,265 → 32,271 bytes) and `output/run_report.md` (1-line diff: `Cache hits: 20 | fresh extractions: 0` → `Cache hits: 0 | fresh extractions: 20`). `output/unmapped_labels.csv` was unchanged.
 - No code, config, or `STATUS.md` files were modified in any repository.
