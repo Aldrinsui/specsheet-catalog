@@ -98,7 +98,7 @@ class ProductRecord(BaseModel):
     ai_tops_raw: str = Field(default="")
     cpu_cores: int | None = Field(default=None, ge=1)
     gpu_cuda_cores: int | None = Field(default=None, ge=1)
-    tensor_cores: int | None = Field(default=None, ge=1)
+    tensor_cores: int | None = Field(default=None, ge=0)
     gpu_architecture: str = Field(default="")
 
     # Memory and storage

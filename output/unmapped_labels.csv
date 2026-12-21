@@ -1,0 +1,26 @@
+raw_label,occurrence_count,product_count,sample_value,sample_pdf,page
+Compute Module Families,20,20,Jetson Nano,AI_Blox_Blox_MX1010_1_datasheet.pdf,2
+NVDLA Engines,10,10,2,NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf,1
+CAN Bus,5,5,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+M.2 Slot,5,5,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+Partner Programs,5,5,NVIDIA Jetson Partner Network,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+PoE,5,5,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+SIM Slot,5,5,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+Shock Rating,5,5,EN 60068-2-6/EN 60068-2-27,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+Vibration Rating,5,5,EN 60068-2-6/EN 60068-2-27,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+Digital IO,4,4,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+M.2 Slots (Key / Size),4,4,"B-key 3052, E-key 2230, M-key 2242",Aetina_AIB_MN33_S1_datasheet.pdf,1
+Marketplace Listings,4,4,NVIDIA Jetson Marketplace,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+"Max FP32 TFLOPS, Super mode",4,4,2.4 TFLOPS,Aetina_AIB_MN33_S1_datasheet.pdf,2
+Operating Temp Condition,4,4,Depends on power mode,Aetina_AIB_MN33_S1_datasheet.pdf,1
+Serial COM,4,4,Yes,Aetina_AIB_MN33_S1_datasheet.pdf,1
+Mounting Type,3,3,Wall mount,Neousys_NRU_120S_datasheet.pdf,2
+mPCIe,3,3,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+Digital Input Channels,2,2,3,Neousys_NRU_120S_datasheet.pdf,1
+Digital Output Channels,2,2,4,Neousys_NRU_120S_datasheet.pdf,1
+PCIe Max Generation,2,2,3,Neousys_NRU_120S_datasheet.pdf,1
+SD/TF Card,2,2,Yes,AI_Blox_Blox_MX1010_1_datasheet.pdf,1
+"2.5"" Drive Bays",1,1,2,Neousys_NRU_120S_datasheet.pdf,1
+Application Domains,1,1,railway,Vecow_EAC_2100_datasheet.pdf,2
+PoE Total Power Budget (W),1,1,30 W,Aetina_AIB_MN33_S1_datasheet.pdf,1
+SFP/QSFP Ports,1,1,1,NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf,1
