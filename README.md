@@ -27,14 +27,32 @@ python -m demo.run_queries
 
 ```mermaid
 flowchart LR
-    PDFs["Datasheet PDFs"] --> Discover["discover.py (SHA-256)"]
-    Discover --> CacheCheck{"Raw cache hit?"}
-    CacheCheck -- "Hit" --> Cache["staging/raw (sha256_v1.json)"]
-    CacheCheck -- "Miss" --> Pool["ProcessPoolExecutor"] --> Extract["pdfplumber tables"] --> Stage["stage.py (atomic write)"] --> Cache
-    Cache --> Normalize["normalize/ (labels, units, rules)"] --> Validate["validate.py"] --> Reconcile{"Reconcile (100% PDFs)"} --> Export["export.py"]
-    Export --> Xlsx["catalog.xlsx"] --> Tools["demo/tools.py"] --> Agent["LLM Agent (phrasing only)"]
-    Export --> Unmapped["unmapped_labels.csv"]
-    Export --> Report["run_report.md"]
+    subgraph S1["1. Extract & Cache"]
+        direction TB
+        PDFs["Datasheet PDFs"] --> Discover["discover.py (SHA-256)"]
+        Discover --> Hit{"Raw cache hit?"}
+        Hit -- "Miss" --> Pool["ProcessPoolExecutor + pdfplumber"]
+        Pool --> Stage["stage.py (atomic write)"]
+        Hit -- "Hit" --> Cache["staging/raw (sha256_v1.json)"]
+        Stage --> Cache
+    end
+
+    subgraph S2["2. Normalize & Validate"]
+        direction TB
+        Normalize["normalize/ (labels, units, rules)"] --> Validate["validate.py (validation_rules.yaml)"]
+        Validate --> Reconcile{"Reconcile (100% PDFs)"}
+    end
+
+    subgraph S3["3. Export & Agent"]
+        direction TB
+        Export["export.py"] --> Xlsx["catalog.xlsx (Catalog, Sources, Audit)"]
+        Export --> Reports["unmapped_labels.csv + run_report.md"]
+        Xlsx --> Tools["demo/tools.py (lookup, compare, filter)"]
+        Tools --> Agent["LLM Agent (phrasing only)"]
+    end
+
+    Cache --> Normalize
+    Reconcile --> Export
 ```
 
 - **Per-PDF isolation**: worker exceptions are caught per file and recorded as `FAILED` in `Audit` so one bad PDF never aborts the batch.
