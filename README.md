@@ -26,26 +26,15 @@ python -m demo.run_queries
 ## Pipeline Architecture
 
 ```mermaid
-flowchart TD
-    PDFs["Datasheet PDFs (data/datasheets/)"] --> Discover["discover.py (SHA-256 per PDF)"]
-    Discover --> CacheCheck{"staging/raw/sha256_v1.json exists?"}
-    CacheCheck -- "Cache hit" --> Cache["RawBundle Cache (raw rows + extractor_version)"]
-    CacheCheck -- "Cache miss" --> Pool["ProcessPoolExecutor (--workers N)"]
-    Pool --> Extract["extractors/structured.py (pdfplumber tables)"]
-    Extract --> AtomicWrite["stage.py (single-writer temp + os.replace)"]
-    AtomicWrite --> Cache
-
-    Cache --> Normalize["normalize/ (labels, units, fields, rules)"]
-    Normalize --> Validate["validate.py (validation_rules.yaml)"]
-    Validate --> Reconcile{"Per-PDF Reconciliation: products + FAILED == PDFs"}
-    Reconcile --> Export["export.py"]
-
-    Export --> Xlsx["output/catalog.xlsx (Catalog, Sources, Audit)"]
-    Export --> Unmapped["output/unmapped_labels.csv"]
-    Export --> Report["output/run_report.md"]
-
-    Xlsx --> Tools["demo/tools.py (lookup_spec, compare, filter)"]
-    Tools --> Agent["LLM Agent (phrasing only; EOL excluded by default)"]
+flowchart LR
+    PDFs["Datasheet PDFs"] --> Discover["discover.py (SHA-256)"]
+    Discover --> CacheCheck{"Raw cache hit?"}
+    CacheCheck -- "Hit" --> Cache["staging/raw (sha256_v1.json)"]
+    CacheCheck -- "Miss" --> Pool["ProcessPoolExecutor"] --> Extract["pdfplumber tables"] --> Stage["stage.py (atomic write)"] --> Cache
+    Cache --> Normalize["normalize/ (labels, units, rules)"] --> Validate["validate.py"] --> Reconcile{"Reconcile (100% PDFs)"} --> Export["export.py"]
+    Export --> Xlsx["catalog.xlsx"] --> Tools["demo/tools.py"] --> Agent["LLM Agent (phrasing only)"]
+    Export --> Unmapped["unmapped_labels.csv"]
+    Export --> Report["run_report.md"]
 ```
 
 - **Per-PDF isolation**: worker exceptions are caught per file and recorded as `FAILED` in `Audit` so one bad PDF never aborts the batch.
