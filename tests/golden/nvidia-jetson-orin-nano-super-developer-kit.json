@@ -1,0 +1,28 @@
+{
+  "product_id": "nvidia-jetson-orin-nano-super-developer-kit",
+  "datasheet": "NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf",
+  "verified_against": "datasheet text layer (pdftotext -layout) read row by row",
+  "status": "values transcribed from text layer; visual check against PDF pending human sign-off",
+  "expected": {
+    "product_type": "dev_kit",
+    "manufacturer": "NVIDIA",
+    "memory_gb": 8,
+    "memory_type": "LPDDR5",
+    "memory_bw_gbps": 68,
+    "memory_bw_super_gbps": 102,
+    "cpu_cores": 6,
+    "tensor_cores": 32,
+    "gpu_cuda_cores": 1024,
+    "ai_tops_int8_base": 40,
+    "ai_tops_int8_super": 67,
+    "ai_tops_basis": "unknown",
+    "power_min_w": 7,
+    "power_max_w": 15,
+    "power_super_min_w": 7,
+    "power_super_max_w": 25,
+    "temp_op_min_c": 0,
+    "temp_op_max_c": 35,
+    "ethernet_max_speed": "1GbE",
+    "junction_max_c": null
+  }
+}

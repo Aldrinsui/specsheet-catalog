@@ -3,6 +3,8 @@
 
 memory_type_allowlist:
   - LPDDR5
+  - LPDDR5X
+  - LPDDR4
   - LPDDR4x
   - DDR4
 

@@ -1,80 +1,99 @@
-raw_label,canonical_field,notes
-Product Name,product_name,Identity
-Model,product_name,Identity
-Manufacturer,manufacturer,Identity
-Vendor,manufacturer,Identity
-Device Type,product_type,Mapped via families.py
-Form Factor,form_factor,Mechanical
-Product Line,product_line,Identity
-Compute Module Family,product_line,Identity
-Lifecycle Status,lifecycle_status,Active or EOL
-Status,lifecycle_status,Active or EOL
-Max AI Performance (TOPS),ai_tops_int8_base,INT8 TOPS base mode
-Max AI Performance,ai_tops_int8_base,Verify basis separately
-AI Performance,ai_tops_int8_base,Verify basis separately
-AI Performance (INT8),ai_tops_int8_base,INT8 TOPS
-Max AI Performance (Super Mode),ai_tops_int8_super,Super mode INT8 TOPS
-AI Performance (Super),ai_tops_int8_super,Super mode INT8 TOPS
-AI Performance Basis,ai_tops_basis,sparse or dense
-Max FP4 AI Performance (TFLOPS),ai_fp4_tflops,Keep separate from INT8 TOPS
-Max FP32 TFLOPS,fp32_tflops,FP32 compute
-FP32 Performance,fp32_tflops,FP32 compute
-CPU Cores,cpu_cores,Integer count
-CPU,cpu_cores,Integer count if numeric
-GPU CUDA Cores,gpu_cuda_cores,Integer count
-CUDA Cores,gpu_cuda_cores,Integer count
-Tensor Cores,tensor_cores,Integer count
-GPU Architecture,gpu_architecture,Text e.g. Ampere
-Memory,memory_gb,System RAM in GB
-Memory Size,memory_gb,System RAM in GB
-System Memory,memory_gb,System RAM in GB
-Memory Type,memory_type,Validated against allowlist
-Memory Bandwidth,memory_bw_gbps,GB/s base mode
-Memory Bandwidth (Super Mode),memory_bw_super_gbps,GB/s super mode
-Storage,storage_gb,Onboard storage in GB
-Onboard Storage,storage_gb,Onboard storage in GB
-Power Envelope,power_raw,Split into power_min_w and power_max_w
-Power Consumption,power_raw,Split into min/max W
-Max Power Consumption,power_max_w,Single max power value
-TDP,power_max_w,Single max power value
-Power Envelope (Super Mode),power_super_min_w,Parser splits super min/max W
-PoE Total Power Budget,poe_budget_w,Partner systems only
-PoE Power Budget,poe_budget_w,Partner systems only
-Power Input,power_input_v_min,Parser splits voltage min/max V
-Operating Temperature,temp_op_raw,Split into temp_op_min_c and temp_op_max_c
-System Operating Temperature,temp_op_raw,Device/system-level limit
-Junction Temperature,junction_max_c,Silicon Tj only
-Max Junction Temperature,junction_max_c,Silicon Tj only
-Module Max TTP Temperature,ttp_max_c,Thermal Transfer Plate reference - NEVER merge with Tj
-Max TTP Temperature,ttp_max_c,Thermal Transfer Plate reference - NEVER merge with Tj
-Ethernet Ports,ethernet_ports,Integer count
-LAN Ports,ethernet_ports,Integer count
-Ethernet Speed,ethernet_max_speed,Text e.g. 1GbE / 2.5GbE
-PoE Ports,poe_ports,Integer count
-PoE Standard,poe_standard,Text e.g. 802.3af / 802.3at
-USB Ports,usb_ports,Integer count
-CAN Ports,can_ports,Integer count
-Serial Ports,serial_ports,Integer count
-Digital I/O,digital_io_channels,Total channels
-Digital I/O Channels,digital_io_channels,Total channels
-M.2 Slots,m2_slots,Integer count
-mPCIe Slots,mpcie_slots,Integer count
-HDMI,hdmi,Boolean
-DisplayPort,displayport,Boolean
-MIPI Camera Inputs,mipi_camera_inputs,Integer count
-CSI Camera Inputs,mipi_camera_inputs,Integer count
-GMSL Camera Inputs,gmsl_camera_inputs,Integer count
-Wi-Fi / Bluetooth,wifi_bt,Text
-Wi-Fi/BT,wifi_bt,Text
-Cellular,cellular,Text
-Dimensions,dimensions_raw,Split into length_mm width_mm height_mm
-Weight,weight_g,Normalized to grams
-IP Rating,ip_rating,Text e.g. IP67
-Ingress Protection,ip_rating,Text e.g. IP67
-Humidity,humidity_rating,Text
-Cooling,cooling,Fan / Fanless
-JetPack Version,jetpack_version,Text
-JetPack,jetpack_version,Text
-Certifications,certifications,Text
-Compatible Modules,compatible_modules,Map to product_id slugs where possible
-Supported Module,compatible_modules,Map to product_id slugs where possible
+raw_label,canonical_field,unit,note
+Product Name,product_name,,Identity
+Model,product_name,,Identity
+Manufacturer,manufacturer,,Identity
+Vendor,manufacturer,,Identity
+Device Type,product_type,,Mapped via families.py
+Form Factor,form_factor,,Mechanical
+Product Line,product_line,,Identity
+Compute Module Family,product_line,,Identity
+Lifecycle Status,lifecycle_status,,Active or EOL
+Status,lifecycle_status,,Active or EOL
+Max AI Performance (TOPS),ai_tops_int8_base,,INT8 TOPS base mode
+Max AI Performance,ai_tops_int8_base,,Verify basis separately
+AI Performance,ai_tops_int8_base,,Verify basis separately
+AI Performance (INT8),ai_tops_int8_base,,INT8 TOPS
+Max AI Performance (Super Mode),ai_tops_int8_super,,Super mode INT8 TOPS
+AI Performance (Super),ai_tops_int8_super,,Super mode INT8 TOPS
+AI Performance Basis,ai_tops_basis,,sparse or dense
+Max FP4 AI Performance (TFLOPS),ai_fp4_tflops,,Keep separate from INT8 TOPS
+Max FP32 TFLOPS,fp32_tflops,,FP32 compute
+FP32 Performance,fp32_tflops,,FP32 compute
+CPU Cores,cpu_cores,,Integer count
+CPU,cpu_cores,,Integer count if numeric
+GPU CUDA Cores,gpu_cuda_cores,,Integer count
+CUDA Cores,gpu_cuda_cores,,Integer count
+Tensor Cores,tensor_cores,,Integer count
+GPU Architecture,gpu_architecture,,Text e.g. Ampere
+Memory,memory_gb,,System RAM in GB
+Memory Size,memory_gb,,System RAM in GB
+System Memory,memory_gb,,System RAM in GB
+Memory Type,memory_type,,Validated against allowlist
+Memory Bandwidth,memory_bw_gbps,,GB/s base mode
+Memory Bandwidth (Super Mode),memory_bw_super_gbps,,GB/s super mode
+Storage,storage_gb,,Onboard storage in GB
+Onboard Storage,storage_gb,,Onboard storage in GB
+Power Envelope,power_raw,,Split into power_min_w and power_max_w
+Power Consumption,power_raw,,Split into min/max W
+Max Power Consumption,power_max_w,,Single max power value
+TDP,power_max_w,,Single max power value
+Power Envelope (Super Mode),power_super_min_w,,Parser splits super min/max W
+PoE Total Power Budget,poe_budget_w,,Partner systems only
+PoE Power Budget,poe_budget_w,,Partner systems only
+Power Input,power_input_v_min,,Parser splits voltage min/max V
+Operating Temperature,temp_op_raw,,Split into temp_op_min_c and temp_op_max_c
+System Operating Temperature,temp_op_raw,,Device/system-level limit
+Junction Temperature,junction_max_c,,Silicon Tj only
+Max Junction Temperature,junction_max_c,,Silicon Tj only
+Module Max TTP Temperature,ttp_max_c,,Thermal Transfer Plate reference - NEVER merge with Tj
+Max TTP Temperature,ttp_max_c,,Thermal Transfer Plate reference - NEVER merge with Tj
+Ethernet Ports,ethernet_ports,,Integer count
+LAN Ports,ethernet_ports,,Integer count
+Ethernet Speed,ethernet_max_speed,,Text e.g. 1GbE / 2.5GbE
+PoE Ports,poe_ports,,Integer count
+PoE Standard,poe_standard,,Text e.g. 802.3af / 802.3at
+USB Ports,usb_ports,,Integer count
+CAN Ports,can_ports,,Integer count
+Serial Ports,serial_ports,,Integer count
+Digital I/O,digital_io_channels,,Total channels
+Digital I/O Channels,digital_io_channels,,Total channels
+M.2 Slots,m2_slots,,Integer count
+mPCIe Slots,mpcie_slots,,Integer count
+HDMI,hdmi,,Boolean
+DisplayPort,displayport,,Boolean
+MIPI Camera Inputs,mipi_camera_inputs,,Integer count
+CSI Camera Inputs,mipi_camera_inputs,,Integer count
+GMSL Camera Inputs,gmsl_camera_inputs,,Integer count
+Wi-Fi / Bluetooth,wifi_bt,,Text
+Wi-Fi/BT,wifi_bt,,Text
+Cellular,cellular,,Text
+Dimensions,dimensions_raw,,Split into length_mm width_mm height_mm
+Weight,weight_g,,Normalized to grams
+IP Rating,ip_rating,,Text e.g. IP67
+Ingress Protection,ip_rating,,Text e.g. IP67
+Humidity,humidity_rating,,Text
+Cooling,cooling,,Fan / Fanless
+JetPack Version,jetpack_version,,Text
+JetPack,jetpack_version,,Text
+Certifications,certifications,,Text
+Compatible Modules,compatible_modules,,Map to product_id slugs where possible
+Supported Module,compatible_modules,,Map to product_id slugs where possible
+Memory Bandwidth (GB/s),memory_bw_gbps,,GB/s base mode
+"Memory Bandwidth, Super mode (GB/s)",memory_bw_super_gbps,,GB/s super mode
+Max Ethernet Speed,ethernet_max_speed,,Text e.g. 1GbE / 2.5GbE
+Max Operating Temp (device),temp_op_max_c,,Device/system-level limit
+Min Operating Temp (device),temp_op_min_c,,Device/system-level limit
+Module Max Junction Temperature,junction_max_c,,Silicon Tj only
+CAN Port Count,can_ports,,Integer count
+M.2 Slot Count,m2_slots,,Integer count
+Digital I/O Channels (Total),digital_io_channels,,Total channels
+Humidity Rating,humidity_rating,,Text
+"Max AI Performance, Super mode (TOPS)",ai_tops_int8_super,,Super mode INT8 TOPS
+"Power Envelope, Super mode",power_super_min_w,,Parser splits super min/max W
+PoE Port Count,poe_ports,,Integer count
+Serial Port Count,serial_ports,,Integer count
+Mini-PCIe Slot Count,mpcie_slots,,Integer count
+WiFi/Bluetooth,wifi_bt,,Text
+Compute Modules,compatible_modules,,Partner system: slugs resolved to product_id where a match exists
+SDK Support,jetpack_version,,Text
+PoE Total Power Budget (W),poe_budget_w,W,Partner systems only
