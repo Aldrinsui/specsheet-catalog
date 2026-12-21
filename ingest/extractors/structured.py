@@ -1,4 +1,4 @@
-"""pdfplumber table extraction of the Spec type | Attribute | Value layout (deterministic)."""
+"""Deterministic pdfplumber extraction for ``Spec type | Attribute | Value`` tables."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,10 +6,18 @@ from pathlib import Path
 import pdfplumber
 
 HEADER_TOKEN = "Spec type"
+_MIN_COLUMNS = 3
+_EXTRACTION_METHOD = "structured_table"
 
 
-def _clean(cell: str | None) -> str:
+def _normalize_cell(cell: str | None) -> str:
+    """Collapse internal whitespace and line breaks inside a table cell."""
     return " ".join((cell or "").split())
+
+
+def _extract_first_nonempty_line(page: pdfplumber.page.Page) -> str:
+    text = page.extract_text() or ""
+    return next((line.strip() for line in text.splitlines() if line.strip()), "")
 
 
 def extract_pdf(path: Path) -> dict:
@@ -17,23 +25,25 @@ def extract_pdf(path: Path) -> dict:
     rows: list[dict] = []
     with pdfplumber.open(path) as pdf:
         page_count = len(pdf.pages)
-        first_text = pdf.pages[0].extract_text() or ""
-        title = next((ln.strip() for ln in first_text.splitlines() if ln.strip()), "")
-        for page_no, page in enumerate(pdf.pages, start=1):
+        title = _extract_first_nonempty_line(pdf.pages[0])
+        for page_number, page in enumerate(pdf.pages, start=1):
             for table in page.extract_tables():
-                for cells in table:
-                    if not cells or len(cells) < 3:
+                for table_row in table:
+                    if not table_row or len(table_row) < _MIN_COLUMNS:
                         continue
-                    section, label, value = (_clean(c) for c in cells[:3])
-                    if section == HEADER_TOKEN or not label:
+                    section, raw_label, raw_value = (
+                        _normalize_cell(cell) for cell in table_row[:_MIN_COLUMNS]
+                    )
+                    # Skip repeated table headers and rows without an attribute label.
+                    if section == HEADER_TOKEN or not raw_label:
                         continue
                     rows.append(
                         {
-                            "page_number": page_no,
+                            "page_number": page_number,
                             "section": section,
-                            "raw_label": label,
-                            "raw_value": value,
-                            "extraction_method": "structured_table",
+                            "raw_label": raw_label,
+                            "raw_value": raw_value,
+                            "extraction_method": _EXTRACTION_METHOD,
                         }
                     )
     return {"page_count": page_count, "title": title, "rows": rows}

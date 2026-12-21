@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from ingest.records import ExtractionStatus, ProductRecord
 
-_SEVERITY = {
+_STATUS_SEVERITY = {
     ExtractionStatus.OK: 0,
     ExtractionStatus.PARTIAL: 1,
     ExtractionStatus.NEEDS_REVIEW: 2,
@@ -11,47 +11,56 @@ _SEVERITY = {
 }
 
 
-def validate_product(record: ProductRecord, rules: dict) -> tuple[ExtractionStatus, list[str], list[str]]:
-    """Return (status, validation_notes, missing_core_fields)."""
+def validate_product(
+    record: ProductRecord, rules: dict
+) -> tuple[ExtractionStatus, list[str], list[str]]:
+    """Return ``(status, validation_notes, missing_core_fields)`` for ``record``."""
     notes: list[str] = []
     status = ExtractionStatus.OK
 
-    def escalate(to: ExtractionStatus) -> None:
+    def escalate(target_status: ExtractionStatus) -> None:
         nonlocal status
-        if _SEVERITY[to] > _SEVERITY[status]:
-            status = to
+        if _STATUS_SEVERITY[target_status] > _STATUS_SEVERITY[status]:
+            status = target_status
 
-    # Numeric ranges from validation_rules.yaml
-    for field, bounds in (rules.get("numeric_ranges") or {}).items():
-        value = getattr(record, field, None)
+    # Numeric bounds from validation_rules.yaml
+    for field_name, bounds in (rules.get("numeric_ranges") or {}).items():
+        value = getattr(record, field_name, None)
         if value is None or "min" not in bounds:
             continue
         if not (bounds["min"] <= value <= bounds["max"]):
-            notes.append(f"{field}={value} outside [{bounds['min']}, {bounds['max']}]")
+            notes.append(f"{field_name}={value} outside [{bounds['min']}, {bounds['max']}]")
             escalate(ExtractionStatus.NEEDS_REVIEW)
 
     # Discrete memory sizes
-    allowed = (rules.get("numeric_ranges", {}).get("memory_gb") or {}).get("allowed_discrete_gb")
-    if allowed and record.memory_gb is not None and record.memory_gb not in allowed:
-        notes.append(f"memory_gb={record.memory_gb} not in allowed sizes {allowed}")
+    allowed_memory_gb = (
+        rules.get("numeric_ranges", {}).get("memory_gb") or {}
+    ).get("allowed_discrete_gb")
+    if allowed_memory_gb and record.memory_gb is not None and record.memory_gb not in allowed_memory_gb:
+        notes.append(f"memory_gb={record.memory_gb} not in allowed sizes {allowed_memory_gb}")
         escalate(ExtractionStatus.NEEDS_REVIEW)
 
     # Memory type allowlist (never compared against storage_gb)
-    allowlist = rules.get("memory_type_allowlist") or []
-    if record.memory_type and allowlist and record.memory_type not in allowlist:
+    memory_type_allowlist = rules.get("memory_type_allowlist") or []
+    if record.memory_type and memory_type_allowlist and record.memory_type not in memory_type_allowlist:
         notes.append(f"memory_type '{record.memory_type}' not in allowlist")
         escalate(ExtractionStatus.NEEDS_REVIEW)
 
-    # TOPS without a sparse/dense basis is not comparable
-    if rules.get("flag_rules", {}).get("flag_missing_ai_tops_basis") and record.ai_tops_int8_base is not None \
-            and record.ai_tops_basis.value == "unknown":
+    # TOPS without a sparse/dense basis is not comparable across products
+    if (
+        rules.get("flag_rules", {}).get("flag_missing_ai_tops_basis")
+        and record.ai_tops_int8_base is not None
+        and record.ai_tops_basis.value == "unknown"
+    ):
         notes.append("ai_tops_int8_base has no sparse/dense basis")
         escalate(ExtractionStatus.NEEDS_REVIEW)
 
-    # Core fields by product type
-    core = (rules.get("core_fields_by_product_type") or {}).get(record.product_type.value, [])
-    missing = [f for f in core if getattr(record, f, None) in (None, "", [])]
-    if missing:
+    # Missing core fields downgrade status to PARTIAL (never overrides NEEDS_REVIEW)
+    core_fields = (rules.get("core_fields_by_product_type") or {}).get(record.product_type.value, [])
+    missing_core_fields = [
+        field_name for field_name in core_fields if getattr(record, field_name, None) in (None, "", [])
+    ]
+    if missing_core_fields:
         escalate(ExtractionStatus.PARTIAL)
 
-    return status, notes, missing
+    return status, notes, missing_core_fields

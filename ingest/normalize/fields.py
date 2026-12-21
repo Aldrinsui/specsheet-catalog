@@ -28,86 +28,111 @@ RANGE_TARGETS = {
 }
 RANGE_FIELD_NAMES = set(RANGE_TARGETS)
 
+_TB_RE = re.compile(r"\bTB\b", re.I)
+_LIST_SPLIT_RE = re.compile(r"[,;]")
+_SLUG_NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+_GB_PER_TB = 1024
 
-def _set(record: dict, name: str, value) -> None:
-    record[name] = value
+
+def _apply_range_field(record: dict, canonical: str, raw_value: str) -> str | None:
+    min_field, max_field = RANGE_TARGETS[canonical]
+    parsed_range = u.parse_range(raw_value)
+    if parsed_range is None:
+        return None
+    record[min_field], record[max_field] = parsed_range
+    if canonical in {"power_raw", "temp_op_raw"}:
+        record[canonical] = raw_value
+    if canonical == "power_raw":
+        record["power_max_w"] = parsed_range[1]  # envelope upper bound is the max power
+    return f"{parsed_range[0]}..{parsed_range[1]}"
+
+
+def _apply_float_field(record: dict, canonical: str, raw_value: str) -> str | None:
+    value = u.first_number(raw_value)
+    # Leave memory_gb unset on parse failure so missing-field checks remain accurate.
+    if canonical == "memory_gb" and value is None:
+        return None
+    if canonical == "memory_gb" and _TB_RE.search(raw_value):
+        value = value * _GB_PER_TB
+    if canonical == "ai_tops_int8_base":
+        record["ai_tops_raw"] = raw_value
+    record[canonical] = value
+    return None if value is None else str(value)
+
+
+def _classify_product_type(raw_value: str) -> str:
+    lowered = raw_value.lower()
+    if "developer" in lowered or "dev kit" in lowered or "board kit" in lowered:
+        return "dev_kit"
+    if "module" in lowered:
+        return "module"
+    if "carrier" in lowered or "system" in lowered:
+        return "carrier_system"
+    return "unknown"
+
+
+def _classify_lifecycle_status(raw_value: str) -> str:
+    lowered = raw_value.lower()
+    if "eol" in lowered or "end of life" in lowered or "discontinued" in lowered:
+        return "EOL"
+    if "active" in lowered:
+        return "Active"
+    return "Unknown"
+
+
+def _apply_compatible_modules(record: dict, raw_value: str) -> str:
+    """Store slugified module IDs on ``record`` and return trimmed display names."""
+    parts = [part.strip() for part in _LIST_SPLIT_RE.split(raw_value) if part.strip()]
+    record["compatible_modules"] = [
+        _SLUG_NON_ALNUM_RE.sub("-", part.lower()).strip("-") for part in parts
+    ]
+    return ", ".join(parts)
 
 
 def apply_field(record: dict, canonical: str, raw_value: str) -> str | None:
-    """Write normalized value(s) into record. Return the string stored, or None if unparsed."""
+    """Write normalized value(s) into ``record``; return the string stored, or ``None`` if unparsed."""
     if canonical in RANGE_FIELD_NAMES:
-        lo_name, hi_name = RANGE_TARGETS[canonical]
-        rng = u.parse_range(raw_value)
-        if rng is None:
-            return None
-        record[lo_name], record[hi_name] = rng
-        if canonical in {"power_raw", "temp_op_raw"}:
-            record[canonical] = raw_value
-        if canonical == "power_raw":
-            record["power_max_w"] = rng[1]  # envelope upper bound is the max power
-        return f"{rng[0]}..{rng[1]}"
+        return _apply_range_field(record, canonical, raw_value)
     if canonical in INT_FIELDS:
-        v = u.first_int(raw_value)
-        _set(record, canonical, v)
-        return None if v is None else str(v)
+        value = u.first_int(raw_value)
+        record[canonical] = value
+        return None if value is None else str(value)
     if canonical in FLOAT_FIELDS:
-        v = u.first_number(raw_value)
-        if canonical == "memory_gb" and v is None:
-            return None
-        if canonical == "memory_gb" and re.search(r"\bTB\b", raw_value, re.I):
-            v = v * 1024
-        if canonical == "ai_tops_int8_base":
-            record["ai_tops_raw"] = raw_value
-        _set(record, canonical, v)
-        return None if v is None else str(v)
+        return _apply_float_field(record, canonical, raw_value)
     if canonical in TEXT_FIELDS:
-        _set(record, canonical, raw_value)
+        record[canonical] = raw_value
         return raw_value
     if canonical == "product_type":
-        t = raw_value.lower()
-        kind = "dev_kit" if ("developer" in t or "dev kit" in t or "board kit" in t) else \
-               "module" if "module" in t else \
-               "carrier_system" if ("carrier" in t or "system" in t) else "unknown"
-        _set(record, "product_type", kind)
+        kind = _classify_product_type(raw_value)
+        record["product_type"] = kind
         return kind
     if canonical == "lifecycle_status":
-        t = raw_value.lower()
-        status = "EOL" if ("eol" in t or "end of life" in t or "discontinued" in t) else \
-                 "Active" if "active" in t else "Unknown"
-        _set(record, "lifecycle_status", status)
+        status = _classify_lifecycle_status(raw_value)
+        record["lifecycle_status"] = status
         return status
     if canonical == "ai_tops_basis":
         basis = u.parse_basis(raw_value)
-        _set(record, "ai_tops_basis", basis)
+        record["ai_tops_basis"] = basis
         return basis
-    if canonical == "memory_type":
-        _set(record, "memory_type", raw_value.strip())
-        return raw_value
     if canonical == "storage_gb":
-        v = u.parse_storage_gb(raw_value)
-        _set(record, "storage_gb", v)
-        return None if v is None else str(v)
-    if canonical == "memory_bw_gbps":
-        v = u.first_number(raw_value)
-        _set(record, "memory_bw_gbps", v)
-        return None if v is None else str(v)
-    if canonical == "hdmi" or canonical == "displayport":
-        v = u.parse_bool(raw_value)
-        _set(record, canonical, v)
-        return None if v is None else str(v)
+        value = u.parse_storage_gb(raw_value)
+        record["storage_gb"] = value
+        return None if value is None else str(value)
+    if canonical in {"hdmi", "displayport"}:
+        value = u.parse_bool(raw_value)
+        record[canonical] = value
+        return None if value is None else str(value)
     if canonical == "dimensions_raw":
-        dims = u.parse_dimensions(raw_value)
+        dimensions = u.parse_dimensions(raw_value)
         record["dimensions_raw"] = raw_value
-        if dims is None:
+        if dimensions is None:
             return None
-        record["length_mm"], record["width_mm"], record["height_mm"] = dims
-        return f"{dims[0]}x{dims[1]}x{dims[2]}"
+        record["length_mm"], record["width_mm"], record["height_mm"] = dimensions
+        return f"{dimensions[0]}x{dimensions[1]}x{dimensions[2]}"
     if canonical == "weight_g":
-        v = u.parse_weight_g(raw_value)
-        _set(record, "weight_g", v)
-        return None if v is None else str(v)
+        value = u.parse_weight_g(raw_value)
+        record["weight_g"] = value
+        return None if value is None else str(value)
     if canonical == "compatible_modules":
-        parts = [p.strip() for p in re.split(r"[,;]", raw_value) if p.strip()]
-        record["compatible_modules"] = [re.sub(r"[^a-z0-9]+", "-", p.lower()).strip("-") for p in parts]
-        return ", ".join(parts)
+        return _apply_compatible_modules(record, raw_value)
     return None
