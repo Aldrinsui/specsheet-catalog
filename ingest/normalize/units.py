@@ -3,21 +3,30 @@ from __future__ import annotations
 
 import re
 
-NUM = r"[-+]?\d[\d,]*(?:\.\d+)?"
-RANGE_RE = re.compile(rf"({NUM})\s*(?:–|-|—|to)\s*\+?({NUM})")
+NUM = r"[−+-]?\d[\d,]*(?:\.\d+)?"
+RANGE_RE = re.compile(rf"({NUM})\s*(?:–|-|—|~|to)\s*\+?({NUM})")
 _NUM_RE = re.compile(NUM)
+_INT_RE = re.compile(r"(?<!\.)\b([−+-]?\d[\d,]*)\b(?!\.\d)")
+_DIMS_RE = re.compile(rf"({NUM})\s*[×xX*]\s*({NUM})\s*[×xX*]\s*({NUM})")
 _KG_RE = re.compile(r"\bkg\b", re.I)
+_LB_RE = re.compile(r"\b(?:lbs?|pounds?)\b", re.I)
+_OZ_RE = re.compile(r"\boz\b", re.I)
 _TB_RE = re.compile(r"\bTB\b", re.I)
+_MB_RE = re.compile(r"\bMB\b", re.I)
 
-_GRAMS_PER_KG = 1000
-_GB_PER_TB = 1024
+_GRAMS_PER_KG = 1000.0
+_GRAMS_PER_LB = 453.59237
+_GRAMS_PER_OZ = 28.349523125
+_GB_PER_TB = 1024.0
 
 _TRUE_TOKENS = {"yes", "y", "true", "✓", "supported"}
 _FALSE_TOKENS = {"no", "n", "false", "-", "not supported"}
+_TRUE_PREFIX_RE = re.compile(r"^(?:yes|true|supported)\s*(?:[,(]|$)", re.I)
+_FALSE_PREFIX_RE = re.compile(r"^(?:no|false|not supported)\s*(?:[,(]|$)", re.I)
 
 
 def _to_float(token: str) -> float:
-    return float(token.replace(",", "").replace("+", ""))
+    return float(token.replace("−", "-").replace(",", "").replace("+", ""))
 
 
 def first_number(text: str) -> float | None:
@@ -27,13 +36,13 @@ def first_number(text: str) -> float | None:
 
 
 def first_int(text: str) -> int | None:
-    """Extract the first number in ``text`` truncated to ``int``."""
-    value = first_number(text)
-    return int(value) if value is not None else None
+    """Extract the first whole integer token in ``text`` without truncating decimals."""
+    match = _INT_RE.search(text or "")
+    return int(_to_float(match.group(1))) if match else None
 
 
 def parse_range(text: str) -> tuple[float, float] | None:
-    """Parse a two-endpoint range (dash, en/em dash, or ``to``) sorted as ``(min, max)``."""
+    """Parse a two-endpoint range (dash, en/em dash, ``~``, or ``to``) sorted as ``(min, max)``."""
     match = RANGE_RE.search(text or "")
     if not match:
         return None
@@ -42,42 +51,63 @@ def parse_range(text: str) -> tuple[float, float] | None:
 
 
 def parse_bool(text: str) -> bool | None:
-    """Parse an explicit boolean token; return ``None`` for ambiguous text."""
+    """Parse an explicit boolean token or qualified ``Yes (...)`` / ``No (...)`` prefix."""
     normalized = (text or "").strip().lower()
-    if normalized in _TRUE_TOKENS:
+    if normalized in _TRUE_TOKENS or _TRUE_PREFIX_RE.match(normalized):
         return True
-    if normalized in _FALSE_TOKENS:
+    if normalized in _FALSE_TOKENS or _FALSE_PREFIX_RE.match(normalized):
         return False
     return None
 
 
 def parse_dimensions(text: str) -> tuple[float, float, float] | None:
-    """Return the first three numeric measurements in ``text`` (handles ``×`` or ``x``)."""
-    numbers = [_to_float(token) for token in _NUM_RE.findall(text or "")]
-    return (numbers[0], numbers[1], numbers[2]) if len(numbers) >= 3 else None
+    """Return three axis measurements separated by ``×``, ``x``, or ``*``."""
+    match = _DIMS_RE.search(text or "")
+    if not match:
+        return None
+    return (_to_float(match.group(1)), _to_float(match.group(2)), _to_float(match.group(3)))
 
 
 def parse_weight_g(text: str) -> float | None:
-    """Parse weight in grams, converting ``kg`` values by 1,000."""
+    """Parse weight in grams, converting ``kg``, ``lb``, and ``oz`` values."""
     value = first_number(text)
     if value is None:
         return None
-    return value * _GRAMS_PER_KG if _KG_RE.search(text) else value
+    if _KG_RE.search(text):
+        return value * _GRAMS_PER_KG
+    if _LB_RE.search(text):
+        return round(value * _GRAMS_PER_LB, 2)
+    if _OZ_RE.search(text):
+        return round(value * _GRAMS_PER_OZ, 2)
+    return value
+
+
+def parse_capacity_gb(text: str) -> float | None:
+    """Parse memory or storage capacity in GB, converting ``TB`` and ``MB``."""
+    value = first_number(text)
+    if value is None:
+        return None
+    if _TB_RE.search(text):
+        return value * _GB_PER_TB
+    if _MB_RE.search(text):
+        return value / _GB_PER_TB
+    return value
 
 
 def parse_storage_gb(text: str) -> float | None:
-    """Parse storage capacity in GB, converting ``TB`` values by 1,024."""
-    value = first_number(text)
-    if value is None:
-        return None
-    return value * _GB_PER_TB if _TB_RE.search(text) else value
+    """Parse storage capacity in GB (alias for :func:`parse_capacity_gb`)."""
+    return parse_capacity_gb(text)
 
 
 def parse_basis(text: str) -> str:
-    """Classify AI TOPS basis as ``sparse``, ``dense``, or ``unknown``."""
+    """Classify AI TOPS basis as ``sparse``, ``dense``, or ``unknown`` (never guesses on ambiguity)."""
     lowered = (text or "").lower()
-    if "sparse" in lowered:
+    has_sparse = "sparse" in lowered
+    has_dense = "dense" in lowered
+    if has_sparse and has_dense:
+        return "unknown"
+    if has_sparse:
         return "sparse"
-    if "dense" in lowered:
+    if has_dense:
         return "dense"
     return "unknown"

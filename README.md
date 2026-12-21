@@ -1,5 +1,7 @@
 # Rapidflare FDE Demo: Datasheet Catalog & Agent for NVIDIA Marketplace
 
+[![CI](https://github.com/Aldrinsui/specsheet-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Aldrinsui/specsheet-catalog/actions/workflows/ci.yml)
+
 Deterministic PDF-to-Excel ingestion pipeline for 20 NVIDIA Jetson, IGX, and partner-system datasheets, paired with a read-only catalog tool layer for a Sales-facing agent. **Zero LLM, AI, or OCR imports exist inside `ingest/`.**
 
 ---
@@ -12,9 +14,9 @@ source .venv/bin/activate
 pip install -r requirements.txt pytest openpyxl
 
 # Place vendor PDFs in data/datasheets/ (git-ignored)
-python -m ingest --input data/datasheets --out output/catalog.xlsx --workers 4
+python -m ingest --input data/datasheets --out output/catalog.xlsx --workers 4 --timeout 30
 
-# Run tests (27 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
+# Run tests (32 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
 python -m pytest
 
 # Regenerate demo/demo_queries.md directly from the deterministic catalog tools
@@ -31,9 +33,9 @@ flowchart LR
         direction TB
         PDFs["Datasheet PDFs"] --> Discover["discover.py (SHA-256)"]
         Discover --> Hit{"Raw cache hit?"}
-        Hit -- "Miss" --> Pool["ProcessPoolExecutor + pdfplumber"]
+        Hit -- "Miss" --> Pool["Subprocess pool (--workers, --timeout)"]
         Pool --> Stage["stage.py (atomic write)"]
-        Hit -- "Hit" --> Cache["staging/raw (sha256_v1.json)"]
+        Hit -- "Hit" --> Cache["staging/raw (sha256_v2.json)"]
         Stage --> Cache
     end
 
@@ -76,14 +78,12 @@ flowchart LR
 ## Scaling & Concurrency Path
 
 ### 1. Ingestion Concurrency (PDF Batch Build)
-- **Current behavior**: `ingest/runner.py` hashes files sequentially in `discover()`, checks `staging/raw/` for hits, fans out cache misses across `ProcessPoolExecutor(max_workers=max_workers)`, and keeps the parent process as the **single writer** to `staging/raw/<sha256>.json` (`os.replace`) and `output/catalog.xlsx`.
+- **Current behavior**: `ingest/runner.py` hashes files sequentially in `discover()`, checks `staging/raw/<sha256>_v<version>.json` for hits, runs cache misses in isolated OS subprocesses (`ThreadPoolExecutor(max_workers)` calling `subprocess.run(..., timeout=timeout_s)`), and keeps the coordinator as the **single writer** to `staging/raw/` (`os.replace`) and `output/catalog.xlsx`.
 - **At 500+ PDFs (single machine)**:
-  - Increase `--workers` to match CPU cores (PDF parsing is CPU-bound in `pdfminer.six`).
-  - **Add a per-file subprocess timeout** (not yet implemented) so a pathological PDF cannot hang a pool worker indefinitely.
-  - **Version the cache key** (`<sha256>` + `extractor_version`) so edits to `structured.py` invalidate stale raw bundles automatically.
-  - **Handle `BrokenProcessPool`**: catch worker crashes (OOM/segfault) in the coordinator and record `FAILED` in `Audit` instead of aborting the batch.
+  - Increase `--workers` to match CPU cores (PDF parsing is CPU-bound in `pdfminer.six`) and tune `--timeout` for larger multi-page datasheets.
+  - Because each extraction already runs in a dedicated subprocess with timeout and `EXTRACTOR_VERSION` cache keying, a hung or crashed PDF is isolated (`FAILED` / `TIMEOUT` in `Audit`) without stalling or breaking sibling files.
 - **At 5,000+ PDFs (multi-node)**:
-  - Replace `ProcessPoolExecutor` + local `staging/raw/` with a distributed worker queue (e.g., Celery, Cloud Tasks, or AWS Batch) and object storage (`s3://bucket/raw/<sha256>/<extractor_version>.json`) with unique temp keys before promotion.
+  - Replace the local worker pool + local `staging/raw/` with a distributed worker queue (e.g., Celery, Cloud Tasks, or AWS Batch) and object storage (`s3://bucket/raw/<sha256>_v<version>.json`) with unique temp keys before promotion.
   - Keep `pdfplumber` for dense vector tables; optionally add a fast text pre-pass or OCR worker queue only for scanned vendor PDFs *(note: PyMuPDF is AGPL-licensed and is not a dependency here)*.
 
 ### 2. Serving Concurrency (Concurrent Agent & UI Traffic)
@@ -99,7 +99,7 @@ flowchart LR
 
 - **Reconciliation**: 20 PDFs discovered → 20 products written, 0 failed (`PASS`).
 - **Validation status**: 2 `OK`, 5 `PARTIAL`, 13 `NEEDS_REVIEW` (primarily NVIDIA datasheets that omit sparse vs. dense INT8 TOPS basis).
-- **Test suite**: 27/27 tests passing with PDFs present (17 pass, 10 PDF-dependent tests skip cleanly when absent), covering 4 visually verified golden PDFs, resilience (reconciliation, isolation, cache repair, versioned cache invalidation, N/A overwrite guard, `Sources.unit` provenance, AST no-AI import check), and unit parsers.
+- **Test suite**: 32/32 tests passing with PDFs present (20 pass, 12 PDF-dependent tests skip cleanly when absent), covering 4 visually verified golden PDFs, resilience (reconciliation, product_id collision detection, subprocess per-file timeout, isolation, cache repair, versioned cache invalidation, dropped-row warnings, N/A overwrite guard, cross-field duplicate warnings, `Sources.unit` provenance, AST no-AI import check), and unit parsers.
 - **Demo**: `demo/demo_queries.md` is generated deterministically from `demo/tools.py` over `output/catalog.xlsx`; the live LLM phrasing call has not been run here (no API key configured).
 
 ---
@@ -109,7 +109,6 @@ flowchart LR
 - **Unstated TOPS basis**: 13 products are flagged `NEEDS_REVIEW` because the datasheets do not specify `sparse` vs. `dense`.
 - **Thermal separation**: `Module Max TTP Temperature` (`ttp_max_c`) and `Module Max Junction Temperature` (`junction_max_c`) are kept strictly separate (e.g., AGX Thor T5000 has TTP `80 °C` and Tj `115 °C`).
 - **Unmapped labels**: rare or partner-specific attributes (e.g., `NVDLA Engines`, `CAN Bus`, `SIM Slot`) stay in `Sources` (`extra_specs:<label>`) and `output/unmapped_labels.csv` rather than being dropped.
-- **Per-file timeout**: not yet implemented; a hung PDF will wait on the worker pool.
 - **Table-only extraction & single-SKU assumption**: prose-only specs and scanned/OCR-only PDFs are not extracted, and each PDF is assumed to describe one primary SKU.
 - **No pricing or lead time**: absent from datasheets; tools return `"not in datasheet"`.
 

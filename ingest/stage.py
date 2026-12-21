@@ -21,6 +21,7 @@ class RawBundle(BaseModel):
     page_count: int = Field(ge=0)
     title: str = ""
     rows: list[RawRow]
+    warnings: list[str] = Field(default_factory=list)
 
 
 def _cache_path(staging_dir: Path, sha256: str, extractor_version: str = EXTRACTOR_VERSION) -> Path:

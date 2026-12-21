@@ -134,3 +134,115 @@ def test_sources_unit_populated_from_alias_map(built_catalog):
     assert by_field.get("poe_budget_w") == "W"
     assert by_field.get("temp_op_max_c") == "°C"
     assert by_field.get("weight_g") == "g"
+
+
+@needs_pdfs
+def test_product_id_collision_fails_run_and_records_both_filenames(tmp_path):
+    inp = tmp_path / "in"
+    inp.mkdir()
+    src = DATA / "NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf"
+    shutil.copy(src, inp / "a_b.pdf")
+    shutil.copy(src, inp / "a-b.pdf")
+
+    out = tmp_path / "out" / "catalog.xlsx"
+    code = run_pipeline(inp, out, tmp_path / "staging", CONFIG, max_workers=2)
+    assert code == 1
+
+    from openpyxl import load_workbook
+    wb = load_workbook(out, read_only=True)
+    assert list(wb["Catalog"].iter_rows(min_row=2, values_only=True)) == []
+    audit_ws = wb["Audit"]
+    headers = list(next(audit_ws.iter_rows(min_row=1, max_row=1, values_only=True)))
+    rows = {r[headers.index("datasheet_filename")]: dict(zip(headers, r))
+            for r in audit_ws.iter_rows(min_row=2, values_only=True)}
+    for fname in ("a_b.pdf", "a-b.pdf"):
+        assert rows[fname]["status"] == "FAILED"
+        assert "a_b.pdf" in rows[fname]["error_message"]
+        assert "a-b.pdf" in rows[fname]["error_message"]
+
+
+@needs_pdfs
+def test_per_file_timeout_marks_failed_with_timeout(tmp_path):
+    inp = tmp_path / "in"
+    inp.mkdir()
+    shutil.copy(DATA / "NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf", inp / "slow_datasheet.pdf")
+
+    out = tmp_path / "out" / "catalog.xlsx"
+    code = run_pipeline(inp, out, tmp_path / "staging", CONFIG, max_workers=1, timeout_s=0.005)
+    assert code == 0
+
+    from openpyxl import load_workbook
+    audit_ws = load_workbook(out, read_only=True)["Audit"]
+    headers = list(next(audit_ws.iter_rows(min_row=1, max_row=1, values_only=True)))
+    row = dict(zip(headers, next(audit_ws.iter_rows(min_row=2, values_only=True))))
+    assert row["status"] == "FAILED"
+    assert "TIMEOUT" in row["error_message"]
+
+
+def test_dropped_rows_and_extra_cells_emit_warnings(tmp_path, monkeypatch):
+    from ingest.extractors import structured
+    from ingest.normalize.labels import load_label_map
+    from ingest.records import RawRow
+    from ingest.runner import _build_product, _load_validation_rules
+    from ingest.stage import RawBundle
+
+    class _FakePage:
+        def extract_text(self):
+            return "Fake Product"
+
+        def extract_tables(self):
+            return [[
+                ["Spec type", "Attribute", "Value"],
+                ["I/O", "ShortRow"],
+                ["I/O", "Ethernet Ports", "4", "extra note"],
+                ["I/O", "", "continuation value"],
+            ]]
+
+    class _FakePDF:
+        pages = [_FakePage()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    monkeypatch.setattr(structured.pdfplumber, "open", lambda _p: _FakePDF())
+    extracted = structured.extract_pdf(tmp_path / "fake.pdf")
+    assert any("fewer than 3 cells" in w for w in extracted["warnings"])
+    assert any("past column 3" in w for w in extracted["warnings"])
+    assert any("blank attribute label" in w for w in extracted["warnings"])
+
+    rules, eol_ids = _load_validation_rules(CONFIG)
+    bundle = RawBundle(
+        datasheet_filename="fake.pdf",
+        sha256="deadbeef",
+        page_count=extracted["page_count"],
+        title=extracted["title"],
+        rows=[RawRow(datasheet_filename="fake.pdf", **r) for r in extracted["rows"]],
+        warnings=extracted["warnings"],
+    )
+    built = _build_product(bundle, load_label_map(CONFIG), rules, eol_ids)
+    assert built.warnings == extracted["warnings"]
+
+
+def test_cross_field_power_overwrite_emits_duplicate_warning():
+    from ingest.normalize.labels import load_label_map
+    from ingest.records import RawRow
+    from ingest.runner import _build_product, _load_validation_rules
+    from ingest.stage import RawBundle
+
+    rules, eol_ids = _load_validation_rules(CONFIG)
+    bundle = RawBundle(
+        datasheet_filename="test_device.pdf",
+        sha256="0000",
+        page_count=1,
+        title="Test Device",
+        rows=[
+            RawRow(datasheet_filename="test_device.pdf", page_number=1, raw_label="Power Envelope", raw_value="15–40 W"),
+            RawRow(datasheet_filename="test_device.pdf", page_number=1, raw_label="Max Power Consumption", raw_value="60 W"),
+        ],
+    )
+    built = _build_product(bundle, load_label_map(CONFIG), rules, eol_ids)
+    assert any("duplicate field power_max_w" in w for w in built.warnings)
+    assert built.product.power_max_w == 60.0

@@ -46,6 +46,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=4,
         help="Maximum worker processes for parallel PDF parsing.",
     )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=30.0,
+        help="Per-PDF extraction subprocess timeout in seconds.",
+    )
     return parser
 
 
@@ -66,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         staging_dir=args.staging,
         config_dir=args.config,
         max_workers=args.workers,
+        timeout_s=args.timeout,
     )
 
 

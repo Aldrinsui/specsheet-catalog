@@ -38,3 +38,27 @@ def test_bool(text, expected):
 def test_basis_never_guessed():
     assert u.parse_basis("INT8 TOPS (dense)") == "dense"
     assert u.parse_basis("") == "unknown"
+    assert u.parse_basis("not sparse (dense)") == "unknown"
+    assert u.parse_basis("dense / sparse") == "unknown"
+
+
+def test_m3_unit_and_field_edge_cases():
+    from ingest.normalize.fields import apply_field
+
+    assert u.parse_range("−25–60 °C") == (-25.0, 60.0)
+    assert u.parse_range("-20~60 °C") == (-20.0, 60.0)
+    assert u.parse_storage_gb("512 MB") == 0.5
+    assert u.parse_storage_gb("2 TB") == 2048.0
+    assert u.parse_weight_g("2.2 lb") == pytest.approx(997.9, abs=0.05)
+    assert u.first_int("USB 3.0 (2 ports)") == 2
+    assert u.first_int("3.5") is None
+    assert u.parse_dimensions("115 x 41 mm (weight 700 g)") is None
+    assert u.parse_bool("Yes (HDMI 2.0)") is True
+
+    rec: dict = {}
+    assert apply_field(rec, "memory_gb", "512 MB") == "0.5"
+    assert rec["memory_gb"] == 0.5
+    assert apply_field(rec, "power_raw", "30 W") == "30.0"
+    assert rec["power_max_w"] == 30.0
+    assert apply_field(rec, "power_input_v_min", "19 V") == "19.0"
+    assert (rec["power_input_v_min"], rec["power_input_v_max"]) == (19.0, 19.0)
