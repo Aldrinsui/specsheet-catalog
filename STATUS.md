@@ -12,5 +12,5 @@
 | 2 | Pipeline | `ingest/export.py`, `ingest/runner.py`, initial run producing `output/` | done | 20/20 products, 0 failed, `product_id` collision check, cross-field overwrite warnings, atomic export, reconciliation PASS |
 | 3 | Lead + Schema + Pipeline | Real-data tuning (top unmapped labels, core `NEEDS_REVIEW` rows, `Sources.unit` populated) | done | Remaining unmapped labels kept in `Sources` as `extra_specs` by design; TOPS basis missing on most NVIDIA datasheets (flagged `NEEDS_REVIEW`, not guessed) |
 | 4 | Tests & QA | Hand-verified golden JSONs (visually checked against rendered PDF pages) + resilience tests (`tests/`) | done | 33/33 tests pass (21 pass, 12 PDF-dependent skip cleanly when PDFs are absent); GitHub Actions CI configured |
-| 4 | Demo & Docs | Catalog tools (`lookup_spec`, `compare`, `filter`), 5 demo queries (`demo/demo_queries.md`), `demo/demo_pack.md`, `README.md` | done | Live LLM API call not run here (no API key); tool output verified directly |
+| 4 | Demo & Docs | Catalog tools (`lookup_spec`, `compare`, `filter`), 5 demo queries (`demo/demo_queries.md`), `demo/demo_pack.md`, `README.md` | done | Deterministic tools + live Gemini run against `output/catalog.xlsx` verified |
 | 5 | Lead / Integrator | Mechanical no-AI/OCR check, clean rerun, reconciliation check, final gate | done | None |

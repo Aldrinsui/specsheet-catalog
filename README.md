@@ -148,7 +148,7 @@ Reviewing the generated [`output/catalog.xlsx`](output/catalog.xlsx) across all 
 - **Reconciliation**: 20 PDFs discovered → 20 products written, 0 failed (`PASS`).
 - **Validation status**: 2 `OK`, 5 `PARTIAL`, 13 `NEEDS_REVIEW`.
 - **Test suite**: 33/33 tests passing with PDFs present (21 pass, 12 PDF-dependent tests skip cleanly when absent), covering 4 visually verified golden PDFs, resilience (reconciliation, `product_id` collision detection, subprocess per-file timeout, isolation, cache repair, versioned cache invalidation, dropped-row warnings, N/A overwrite guard, cross-field duplicate warnings, module thermal rule, `Sources.unit` provenance, AST no-AI import check), and unit parsers.
-- **Demo**: [`demo/demo_queries.md`](demo/demo_queries.md) is generated deterministically from `demo/tools.py` over `output/catalog.xlsx`; the live LLM phrasing call has not been run here (no API key configured).
+- **Demo**: [`demo/demo_queries.md`](demo/demo_queries.md) is generated deterministically from `demo/tools.py` over `output/catalog.xlsx`, and the prompt in [`demo/agent_setup.md`](demo/agent_setup.md) was also verified live in Gemini against `output/catalog.xlsx` (documented in [`demo/demo_pack.md`](demo/demo_pack.md)).
 
 ---
 
