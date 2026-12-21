@@ -1,131 +1,123 @@
-# Rapidflare FDE demo: datasheet catalog and agent for NVIDIA Marketplace
+# Rapidflare FDE Demo: Datasheet Catalog & Agent for NVIDIA Marketplace
 
-Deterministic PDF-to-Excel ingestion for 20 NVIDIA Jetson and partner-system datasheets,
-plus a read-only catalog agent. **The ingestion pipeline contains no LLM, AI, or OCR calls.**
+Deterministic PDF-to-Excel ingestion pipeline for 20 NVIDIA Jetson, IGX, and partner-system datasheets, paired with a read-only catalog tool layer for a Sales-facing agent. **Zero LLM, AI, or OCR imports exist inside `ingest/`.**
 
-## Run it
+---
+
+## Quickstart
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt pytest
-# put the datasheet PDFs in data/datasheets/ (not committed; vendor copyrighted)
-python -m ingest --input data/datasheets --out output/catalog.xlsx
-pytest                      # golden + resilience + unit tests; PDF-dependent tests skip if PDFs are absent
-python demo/run_queries.py  # regenerates demo/demo_queries.md from the catalog tools
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt pytest openpyxl
+
+# Place vendor PDFs in data/datasheets/ (git-ignored)
+python -m ingest --input data/datasheets --out output/catalog.xlsx --workers 4
+
+# Run tests (24 total: golden, resilience, and parser unit tests; PDF tests skip cleanly if absent)
+python -m pytest
+
+# Regenerate demo/demo_queries.md directly from the deterministic catalog tools
+python -m demo.run_queries
 ```
 
-## Workflow
+---
 
-```
- datasheet PDFs
-      │
-      ▼
- discover (SHA-256 each file)
-      │
-      ├── cache hit ──────────────┐
-      │                           │
-      ▼ cache miss                │
- pdfplumber table extraction      │
-      │                           │
-      ▼                           │
- staging/raw/<sha256>.json ◄──────┘   raw rows only; cached indefinitely
-      │
-      ▼
- normalize (alias_map.csv, units, rules)   reruns on every build
-      │
-      ▼
- validate (validation_rules.yaml) → OK / PARTIAL / NEEDS_REVIEW / FAILED
-      │
-      ▼
- output/catalog.xlsx   (Catalog · Sources · Audit)
- output/unmapped_labels.csv   output/run_report.md
-      │
-      ▼
- demo/tools.py   lookup_spec · compare · filter (EOL excluded by default)
-      │
-      ▼
- LLM agent (phrasing only; numbers and citations come from the tools)
+## Pipeline Architecture
+
+```mermaid
+flowchart TD
+    PDFs["Datasheet PDFs (data/datasheets/)"] --> Discover["discover.py (SHA-256 per PDF)"]
+    Discover --> CacheCheck{"staging/raw/sha256.json exists?"}
+    CacheCheck -- "Cache hit" --> Cache["RawBundle Cache (raw rows only)"]
+    CacheCheck -- "Cache miss" --> Pool["ProcessPoolExecutor (--workers N)"]
+    Pool --> Extract["extractors/structured.py (pdfplumber tables)"]
+    Extract --> AtomicWrite["stage.py (single-writer temp + os.replace)"]
+    AtomicWrite --> Cache
+
+    Cache --> Normalize["normalize/ (labels, units, fields, rules)"]
+    Normalize --> Validate["validate.py (validation_rules.yaml)"]
+    Validate --> Reconcile{"Per-PDF Reconciliation: products + FAILED == PDFs"}
+    Reconcile --> Export["export.py"]
+
+    Export --> Xlsx["output/catalog.xlsx (Catalog, Sources, Audit)"]
+    Export --> Unmapped["output/unmapped_labels.csv"]
+    Export --> Report["output/run_report.md"]
+
+    Xlsx --> Tools["demo/tools.py (lookup_spec, compare, filter)"]
+    Tools --> Agent["LLM Agent (phrasing only; EOL excluded by default)"]
 ```
 
-Each PDF is isolated: a bad file is recorded as FAILED in the Audit sheet and the batch continues.
-A run passes reconciliation when every PDF has an Audit row and every PDF is either a product or FAILED.
+- **Per-PDF isolation**: worker exceptions are caught per file and recorded as `FAILED` in `Audit` so one bad PDF never aborts the batch.
+- **Reconciliation invariant**: every discovered PDF must map to a `ProductRecord` (or `FAILED` in `Audit`) with zero silent drops.
 
-## Catalog format
+---
 
-- **Catalog**: one row per product (module, developer kit, or partner system). Numeric columns are
-  filterable, for example `ai_tops_int8_base`, `power_min_w`, `power_max_w`, `junction_max_c`, `ttp_max_c`.
-  Raw strings are kept only where they help a human skim: `power_raw`, `ai_tops_raw`, `temp_op_raw`, `dimensions_raw`.
-- **Sources**: one row per extracted value, with `datasheet_filename`, `page_number`, `raw_label`, `raw_value`,
-  `normalized_value`, `unit`, `extraction_method`, and `confidence`. Unmapped labels appear here as
-  `extra_specs:<label>` so nothing is dropped.
-- **Audit**: one row per PDF with status, page count, row counts, missing core fields, and warnings.
+## Design Tradeoffs
 
-**Why this shape.** A wide Catalog sheet is easy for a Sales rep to filter. Provenance in a separate long
-Sources sheet keeps Catalog readable and gives the agent one table to join. Rare attributes stay in Sources
-instead of becoming near-empty columns.
+| Decision | Chosen Approach | Alternative | Why / Tradeoff |
+| :--- | :--- | :--- | :--- |
+| **Workbook shape** | Wide `Catalog` (1 row/product) + long `Sources` + `Audit` | Single 100+ col sheet or relational DB only | Wide `Catalog` is easy for Sales reps to filter in Excel; rare specs live in `Sources` (`extra_specs:<label>`) instead of sparse columns. |
+| **Base vs. Super mode** | Separate columns (`ai_tops_int8_base`, `ai_tops_int8_super`, `power_super_max_w`) | One row per `(product, power_mode)` | Keeps 1 product = 1 row for side-by-side comparison; slightly harder for cross-mode SQL queries. |
+| **Cache boundary** | Cache only raw `RawBundle` JSON in `staging/raw/<sha256>.json` | Cache normalized `ProductRecord`s | Normalization, rules, and `alias_map.csv` always rerun from raw cache in ~2s without re-parsing PDFs. |
+| **Extraction engine** | Deterministic `pdfplumber` table parser (no OCR/LLM) | LLM extraction or OCR on every page | Zero hallucination risk, reproducible, MIT-licensed; assumes datasheets expose structured tables. |
+| **Safety guardrails** | Enforced in code (`include_eol=False`, `"not in datasheet"`) + prompt | System prompt instructions alone | Prompt wording can drift; enforcing EOL filtering and missing-value refusals in `demo/tools.py` guarantees deterministic behavior. |
+| **Missing values** | Distinguishes `"not in datasheet"` vs blank (N/A) vs `NEEDS_REVIEW` | Backfilling or LLM guessing | Never invents specs; exposes uncertainty honestly on the Sales call (e.g., unstated TOPS sparse/dense basis). |
 
-**Base vs Super mode.** Super-mode values are separate columns (`ai_tops_int8_super`, `power_super_max_w`)
-rather than one row per power mode. That keeps one product = one row, which is easier to scan. The
-alternative, one row per product per power mode, is more faithful for queries that mix modes but doubles the
-row count and makes comparisons harder to read.
+---
 
-**Three states for missing values.** `not in datasheet` means the value was searched for and not found. Blank
-means the field does not apply to that product type. The agent is instructed to say "not in datasheet" rather
-than estimate.
+## Scaling & Concurrency Path
 
-## Results on the 20 datasheets
+### 1. Ingestion Concurrency (PDF Batch Build)
+- **Current behavior**: `ingest/runner.py` hashes files sequentially in `discover()`, checks `staging/raw/` for hits, fans out cache misses across `ProcessPoolExecutor(max_workers=max_workers)`, and keeps the parent process as the **single writer** to `staging/raw/<sha256>.json` (`os.replace`) and `output/catalog.xlsx`.
+- **At 500+ PDFs (single machine)**:
+  - Increase `--workers` to match CPU cores (PDF parsing is CPU-bound in `pdfminer.six`).
+  - **Add a per-file subprocess timeout** (not yet implemented) so a pathological PDF cannot hang a pool worker indefinitely.
+  - **Version the cache key** (`<sha256>` + `extractor_version`) so edits to `structured.py` invalidate stale raw bundles automatically.
+  - **Handle `BrokenProcessPool`**: catch worker crashes (OOM/segfault) in the coordinator and record `FAILED` in `Audit` instead of aborting the batch.
+- **At 5,000+ PDFs (multi-node)**:
+  - Replace `ProcessPoolExecutor` + local `staging/raw/` with a distributed worker queue (e.g., Celery, Cloud Tasks, or AWS Batch) and object storage (`s3://bucket/raw/<sha256>/<extractor_version>.json`) with unique temp keys before promotion.
+  - Keep `pdfplumber` for dense vector tables; optionally add a fast text pre-pass or OCR worker queue only for scanned vendor PDFs *(note: PyMuPDF is AGPL-licensed and is not a dependency here)*.
 
-- 20 products extracted, 0 failed, reconciliation PASS.
-- Status: 2 OK, 5 PARTIAL, 13 NEEDS_REVIEW.
-- 24 tests pass: 4 golden products, resilience (reconciliation, isolation, cache repair, provenance,
-  no-AI import check), and parser unit tests.
+### 2. Serving Concurrency (Concurrent Agent & UI Traffic)
+- **Current behavior**: `demo/tools.py` loads `output/catalog.xlsx` into memory per `Catalog(workbook)` instance via `openpyxl` (`read_only=True`). This works for single-user demos, not high-concurrency API traffic.
+- **What to switch for concurrent users**:
+  - **Excel → SQLite (WAL) or Postgres**: keep `catalog.xlsx` as the Sales deliverable, and export/load `Catalog` and `Sources` into an indexed relational store (`product_id`, `product_type`, `lifecycle_status`, numeric compute/power/thermal columns). Stateless API workers can then serve concurrent `lookup_spec`, `compare`, and `filter` calls without re-parsing `.xlsx`.
+  - **Atomic catalog publishing**: build the next catalog snapshot in staging, verify reconciliation + tests pass, and swap a version pointer / database alias atomically so live readers never see half-written state.
+  - **LLM & API concurrency**: run stateless web workers (`FastAPI`/`uvicorn`) behind rate limiting, cache deterministic tool outputs by `(catalog_version, tool_name, args)`, and cache frequent LLM phrasing responses where citations match.
 
-## Known failure modes
+---
 
-These are things the pipeline cannot resolve on its own. Each is flagged rather than guessed.
+## Results on the 20 Datasheets
 
-1. **TOPS basis.** Most NVIDIA datasheets do not state sparse or dense for INT8 TOPS. Those products are
-   NEEDS_REVIEW. Comparing TOPS across basis values is unsafe.
-2. **Mislabeled units.** `Max FP4 AI Performance (TFLOPS)` is FP4 throughput. It is kept separate from INT8 TOPS.
-3. **Thermal labels.** "Module Max TTP Temperature" is kept separate from junction temperature. TTP can be a
-   thermal transfer plate reference, not silicon junction. The prospect should confirm the definition.
-4. **Missing data.** AI Blox omits memory and AI TOPS, so those fields stay "not in datasheet". Some modules
-   publish only junction and TTP limits, not an operating temperature range.
-5. **Label variety.** A new vendor may use labels not in `alias_map.csv`. These go to `unmapped_labels.csv`
-   ranked by frequency and are kept in Sources. Adding a row to the alias map fixes the mapping without a code change.
-6. **Layout changes.** Extraction depends on the `Spec type | Attribute | Value` table layout. A different layout
-   will produce fewer rows and a PARTIAL or FAILED status, and will show up in the run report.
-7. **Partner compatibility.** Compatibility slugs are resolved to product IDs only when a product in the batch
-   matches. Unmatched slugs stay as slugs.
+- **Reconciliation**: 20 PDFs discovered → 20 products written, 0 failed (`PASS`).
+- **Validation status**: 2 `OK`, 5 `PARTIAL`, 13 `NEEDS_REVIEW` (primarily NVIDIA datasheets that omit sparse vs. dense INT8 TOPS basis).
+- **Test suite**: 24/24 tests passing (`tests/test_golden.py`, `tests/test_resilience.py`, `tests/test_units.py`), including an AST check verifying zero AI/OCR imports in `ingest/`.
 
-## Not handled
+---
 
-- **Per-file timeout.** A hung PDF is not killed. The run waits for it. A subprocess-based timeout is the next fix.
-- **OCR.** Scanned or image-only PDFs are not extracted. None of the 20 datasheets needs it.
-- **Multi-SKU PDFs.** Each PDF is assumed to describe one product. The reconciliation rule supports more, but the
-  extractor does not split a multi-product datasheet yet.
-- **Price and availability.** Not in the datasheets, so not in the catalog.
+## Known Failure Modes & Current Gaps
 
-## Scaling path
+- **Unstated TOPS basis**: 13 products are flagged `NEEDS_REVIEW` because the datasheets do not specify `sparse` vs. `dense`.
+- **Thermal separation**: `Module Max TTP Temperature` (`ttp_max_c`) and `Module Max Junction Temperature` (`junction_max_c`) are kept strictly separate (e.g., AGX Thor T5000 has TTP `80 °C` and Tj `115 °C`).
+- **Unmapped labels**: rare or partner-specific attributes (e.g., `NVDLA Engines`, `CAN Bus`, `SIM Slot`) stay in `Sources` (`extra_specs:<label>`) and `output/unmapped_labels.csv` rather than being dropped.
+- **Per-file timeout**: not yet implemented; a hung PDF will wait on the worker pool.
+- **Table-only extraction & single-SKU assumption**: prose-only specs and scanned/OCR-only PDFs are not extracted, and each PDF is assumed to describe one primary SKU.
+- **No pricing or lead time**: absent from datasheets; tools return `"not in datasheet"`.
 
-- **500+ PDFs:** the same design runs on one machine. Raise `--workers`. Normalization is fast because it reruns
-  from the raw cache.
-- **Speed:** PyMuPDF's text extraction is faster than pdfplumber's. Its table detector was slower on these
-  vector-heavy datasheets, so pdfplumber handles tables here. PyMuPDF could serve as the fast first pass at larger scale.
-- **Concurrent users:** the catalog is read-only, so it can be loaded once into memory or SQLite and served from
-  stateless workers. LLM calls need rate limiting and caching. Publish new catalog versions atomically.
+---
+
+## Repository Layout
+
+```text
+config/       alias_map.csv · ignore_labels.csv · validation_rules.yaml
+ingest/       deterministic extraction, staging cache, normalization, validation, Excel export
+tests/        hand-verified golden JSONs · resilience tests · unit tests
+demo/         tools.py · run_queries.py · demo_queries.md · demo_pack.md · agent_setup.md
+output/       catalog.xlsx · unmapped_labels.csv · run_report.md
+reports/      run.md · bugs.md · eval.md
+```
 
 ## License
 
-The pipeline uses pdfplumber (MIT) and pydantic, xlsxwriter, and PyYAML (permissive). PyMuPDF is not a dependency.
-It is AGPL-licensed, so it is noted here only as a possible future speed-up.
-
-## Layout
-
-```
-config/       alias_map.csv · ignore_labels.csv · validation_rules.yaml
-ingest/       pipeline (no AI or OCR imports; enforced by a test)
-tests/        golden JSON (hand-transcribed from datasheet text) · resilience · unit tests
-demo/         tools.py · run_queries.py · demo_queries.md · demo_pack.md · agent_setup.md
-output/       catalog.xlsx · unmapped_labels.csv · run_report.md
-```
+Pipeline dependencies use permissive/MIT licenses: `pdfplumber` (MIT), `pydantic` (MIT), `xlsxwriter` (BSD-2-Clause), and `PyYAML` (MIT).
