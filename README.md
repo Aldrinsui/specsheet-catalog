@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/Aldrinsui/specsheet-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/Aldrinsui/specsheet-catalog/actions/workflows/ci.yml)
 
-Deterministic PDF-to-Excel ingestion pipeline for 20 NVIDIA Jetson, IGX, and partner-system datasheets, paired with a read-only catalog tool layer for a Sales-facing agent. **Zero LLM, AI, or OCR imports exist inside `ingest/`.**
+Deterministic PDF-to-Excel ingestion pipeline for 20 NVIDIA Jetson, IGX, and partner-system datasheets, paired with a read-only catalog tool layer for a Sales-facing agent. Built for a pre-sales engineering evaluation on NVIDIA Marketplace: every extracted specification is traced back to its exact datasheet filename and page, missing fields stay `"not in datasheet"` instead of being guessed, and **zero LLM, AI, or OCR imports exist inside `ingest/`**.
+
+**Deliverables:** [Excel Catalog](output/catalog.xlsx) · [Demo Pack](demo/demo_pack.md) · [5 Demo Queries](demo/demo_queries.md) · [Agent System Prompt](demo/agent_setup.md)
 
 ---
 
