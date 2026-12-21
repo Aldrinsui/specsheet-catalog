@@ -184,8 +184,21 @@ def _apply_inferred_fields(
             )
         )
 
-    if product_id in eol_ids:
+    if product_id in eol_ids and record.get("lifecycle_status") != "EOL":
         record["lifecycle_status"] = "EOL"
+        inferred_values.append(
+            ValueRecord(
+                product_id=product_id,
+                field="lifecycle_status",
+                raw_label="(rule)",
+                raw_value="",
+                normalized_value="EOL",
+                confidence=Confidence.HIGH,
+                datasheet_filename=filename,
+                page_number=1,
+                extraction_method="rule:eol_policy",
+            )
+        )
 
     return inferred_values
 

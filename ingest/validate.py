@@ -46,6 +46,19 @@ def validate_product(
         notes.append(f"memory_type '{record.memory_type}' not in allowlist")
         escalate(ExtractionStatus.NEEDS_REVIEW)
 
+    # Thermal sanity check on modules: Tj >= T_op_max when both exist
+    if (
+        (rules.get("thermal_rules") or {}).get("require_junction_gte_temp_op_max_on_modules")
+        and record.product_type.value == "module"
+        and record.junction_max_c is not None
+        and record.temp_op_max_c is not None
+        and record.junction_max_c < record.temp_op_max_c
+    ):
+        notes.append(
+            f"junction_max_c={record.junction_max_c} < temp_op_max_c={record.temp_op_max_c}"
+        )
+        escalate(ExtractionStatus.NEEDS_REVIEW)
+
     # TOPS without a sparse/dense basis is not comparable across products
     if (
         rules.get("flag_rules", {}).get("flag_missing_ai_tops_basis")

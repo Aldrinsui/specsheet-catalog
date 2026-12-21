@@ -1,14 +1,14 @@
 # Demo Pack: NVIDIA Marketplace catalog agent
 
-**For:** Sales rep, before the Thursday call
-**Catalog:** `output/catalog.xlsx` (sheets: Catalog, Sources, Audit). Format is described in README.md.
+**For:** Sales rep, before the Thursday call  
+**Catalog:** [`output/catalog.xlsx`](../output/catalog.xlsx) (sheets: `Catalog`, `Sources`, `Audit`). Format is described in [README.md](../README.md).
 
 ## What the agent does
 It answers questions about 20 NVIDIA Jetson modules, developer kits, and partner systems from the datasheets.
 Each value comes with its datasheet filename and page. If a value is not in a datasheet, the agent says so.
 
 ## Five demo queries
-Full queries and answers are in `demo/demo_queries.md`.
+Full queries and answers are in [`demo/demo_queries.md`](demo_queries.md).
 
 1. **Spec lookup:** Orin Nano 8GB memory bandwidth, 68 GB/s base and 102 GB/s Super mode, with page citation.
 2. **Compare:** Orin NX 16GB module vs Aetina AIB-MN33-S1 carrier. Ports and power, with the basis caveat.

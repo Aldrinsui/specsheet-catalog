@@ -8,8 +8,12 @@ _HASH_CHUNK_BYTES = 1 << 16  # 64 KiB streaming read size
 
 
 def discover(input_dir: Path) -> list[Path]:
-    """Return sorted PDF files directly inside ``input_dir``."""
-    return sorted(path for path in input_dir.glob("*.pdf") if path.is_file())
+    """Return sorted PDF files directly inside ``input_dir`` (case-insensitive extension)."""
+    if not input_dir.is_dir():
+        return []
+    return sorted(
+        path for path in input_dir.iterdir() if path.is_file() and path.suffix.lower() == ".pdf"
+    )
 
 
 def sha256_file(path: Path) -> str:

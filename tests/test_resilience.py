@@ -246,3 +246,31 @@ def test_cross_field_power_overwrite_emits_duplicate_warning():
     built = _build_product(bundle, load_label_map(CONFIG), rules, eol_ids)
     assert any("duplicate field power_max_w" in w for w in built.warnings)
     assert built.product.power_max_w == 60.0
+
+
+def test_thermal_rule_flags_module_when_junction_below_temp_op_max(tmp_path):
+    from ingest.discover import discover
+    from ingest.records import ExtractionStatus, ProductRecord, ProductType
+    from ingest.runner import _load_validation_rules
+    from ingest.validate import validate_product
+
+    rules, _ = _load_validation_rules(CONFIG)
+    mod = ProductRecord(
+        product_id="bad-thermal-mod",
+        product_name="Bad Thermal Mod",
+        manufacturer="NVIDIA",
+        product_type=ProductType.MODULE,
+        ai_tops_int8_base=40.0,
+        memory_gb=8.0,
+        memory_type="LPDDR5",
+        power_max_w=15.0,
+        junction_max_c=70.0,
+        temp_op_max_c=85.0,
+        datasheet_filename="bad.pdf",
+    )
+    status, notes, _ = validate_product(mod, rules)
+    assert status == ExtractionStatus.NEEDS_REVIEW
+    assert any("junction_max_c" in n for n in notes)
+
+    (tmp_path / "UPPER.PDF").write_bytes(b"%PDF")
+    assert [p.name for p in discover(tmp_path)] == ["UPPER.PDF"]

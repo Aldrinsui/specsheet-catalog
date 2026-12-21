@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,10 @@ def _format_cell_value(value: Any) -> Any:
     if isinstance(value, bool):
         return "Yes" if value else "No"
     return "" if value is None else value
+
+
+def _md_cell(value: str) -> str:
+    return value.replace("|", "\\|").replace("\n", " ")
 
 
 def _format_audit_row(audit: AuditRecord) -> dict[str, Any]:
@@ -54,9 +59,10 @@ def write_workbook(
     sources: list[ValueRecord],
     audits: list[AuditRecord],
 ) -> None:
-    """Write the ``Catalog``, ``Sources``, and ``Audit`` sheets to ``path``."""
+    """Write the ``Catalog``, ``Sources``, and ``Audit`` sheets atomically to ``path``."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    workbook = xlsxwriter.Workbook(str(path))
+    temp_path = path.with_name(f"{path.name}.tmp")
+    workbook = xlsxwriter.Workbook(str(temp_path))
     _write_sheet(
         workbook,
         "Catalog",
@@ -76,13 +82,15 @@ def write_workbook(
         [_format_audit_row(audit) for audit in audits],
     )
     workbook.close()
+    os.replace(temp_path, path)
 
 
 def write_unmapped(path: Path, unmapped: dict[str, dict]) -> None:
-    """Write unmapped labels sorted by descending occurrence count, then label."""
+    """Write unmapped labels atomically sorted by descending occurrence count, then label."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(f"{path.name}.tmp")
     ranked = sorted(unmapped.items(), key=lambda item: (-item[1]["occurrence_count"], item[0]))
-    with path.open("w", newline="", encoding="utf-8") as csv_file:
+    with temp_path.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow(["raw_label", "occurrence_count", "product_count", "sample_value", "sample_pdf", "page"])
         for raw_label, stats in ranked:
@@ -96,11 +104,13 @@ def write_unmapped(path: Path, unmapped: dict[str, dict]) -> None:
                     stats["page"],
                 ]
             )
+    os.replace(temp_path, path)
 
 
 def write_run_report(path: Path, summary: dict) -> None:
-    """Write a markdown summary report of run counts, PDF statuses, and top unmapped labels."""
+    """Write a markdown summary report atomically of run counts, PDF statuses, and top unmapped labels."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_name(f"{path.name}.tmp")
     lines = [
         "# Run report",
         "",
@@ -117,9 +127,10 @@ def write_run_report(path: Path, summary: dict) -> None:
     for audit in summary["audits"]:
         notes = "; ".join(audit.warnings + ([audit.error_message] if audit.error_message else []))
         lines.append(
-            f"| {audit.datasheet_filename} | {audit.status.value} | {', '.join(audit.product_ids) or '-'} | "
+            f"| {_md_cell(audit.datasheet_filename)} | {audit.status.value} | "
+            f"{_md_cell(', '.join(audit.product_ids) or '-')} | "
             f"{audit.raw_rows_count} | {audit.mapped_fields_count} | {audit.unmapped_labels_count} | "
-            f"{', '.join(audit.missing_core_fields) or '-'} | {notes or '-'} |"
+            f"{_md_cell(', '.join(audit.missing_core_fields) or '-')} | {_md_cell(notes or '-')} |"
         )
     lines += ["", "## Top unmapped labels", "", "| label | occurrences | products |", "|---|---|---|"]
     top_unmapped = sorted(
@@ -127,5 +138,6 @@ def write_run_report(path: Path, summary: dict) -> None:
         key=lambda item: -item[1]["occurrence_count"],
     )[:_TOP_UNMAPPED_LIMIT]
     for raw_label, stats in top_unmapped:
-        lines.append(f"| {raw_label} | {stats['occurrence_count']} | {len(stats['products'])} |")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        lines.append(f"| {_md_cell(raw_label)} | {stats['occurrence_count']} | {len(stats['products'])} |")
+    temp_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.replace(temp_path, path)
