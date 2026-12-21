@@ -96,3 +96,4 @@ Mini-PCIe Slot Count,mpcie_slots,,Integer count
 WiFi/Bluetooth,wifi_bt,,Text
 Compute Modules,compatible_modules,,Partner system: slugs resolved to product_id where a match exists
 SDK Support,jetpack_version,,Text
+PoE Total Power Budget (W),poe_budget_w,W,Partner systems only

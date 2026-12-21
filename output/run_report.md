@@ -1,7 +1,7 @@
 # Run report
 
 - PDFs discovered: 20
-- Cache hits: 20  |  fresh extractions: 0
+- Cache hits: 0  |  fresh extractions: 20
 - Products written: 20  |  FAILED PDFs: 0
 - Reconciliation: PASS
 
@@ -10,7 +10,7 @@
 | datasheet | status | product_id | raw rows | mapped | unmapped labels | missing core fields | notes |
 |---|---|---|---|---|---|---|---|
 | AI_Blox_Blox_MX1010_1_datasheet.pdf | PARTIAL | ai-blox-blox-mx1010-1 | 34 | 21 | 12 | compatible_modules | - |
-| Aetina_AIB_MN33_S1_datasheet.pdf | NEEDS_REVIEW | aetina-aib-mn33-s1 | 46 | 31 | 14 | - | - |
+| Aetina_AIB_MN33_S1_datasheet.pdf | NEEDS_REVIEW | aetina-aib-mn33-s1 | 46 | 32 | 13 | - | - |
 | NVIDIA_IGX_Orin_700_datasheet.pdf | NEEDS_REVIEW | nvidia-igx-orin-700 | 10 | 8 | 1 | power_max_w | - |
 | NVIDIA_IGX_T5000_datasheet.pdf | PARTIAL | nvidia-igx-t5000 | 12 | 10 | 1 | ai_tops_int8_base | - |
 | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | PARTIAL | nvidia-igx-thor-developer-kit-mini | 15 | 12 | 2 | ai_tops_int8_base | - |

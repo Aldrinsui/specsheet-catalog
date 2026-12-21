@@ -1,0 +1,31 @@
+{
+  "product_id": "nvidia-jetson-orin-nano-8gb",
+  "datasheet": "NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf",
+  "verified_against": "datasheet text layer (pdftotext -layout) read row by row",
+  "status": "values transcribed from text layer; visual check against PDF pending human sign-off",
+  "expected": {
+    "product_type": "module",
+    "manufacturer": "NVIDIA",
+    "lifecycle_status": "Unknown",
+    "memory_gb": 8,
+    "memory_type": "LPDDR5",
+    "memory_bw_gbps": 68,
+    "memory_bw_super_gbps": 102,
+    "cpu_cores": 6,
+    "tensor_cores": 32,
+    "gpu_cuda_cores": 1024,
+    "gpu_architecture": "Ampere",
+    "ai_tops_int8_base": 40,
+    "ai_tops_int8_super": 67,
+    "ai_tops_basis": "unknown",
+    "power_min_w": 7,
+    "power_max_w": 15,
+    "power_super_min_w": 7,
+    "power_super_max_w": 25,
+    "junction_max_c": 105,
+    "ttp_max_c": null,
+    "temp_op_min_c": null,
+    "temp_op_max_c": null,
+    "form_factor": "260-pin SO-DIMM (69.6x45mm)"
+  }
+}
