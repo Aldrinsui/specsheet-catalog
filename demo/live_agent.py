@@ -13,25 +13,21 @@ from demo.tools import Catalog  # noqa: E402
 
 cat = Catalog(ROOT / "output" / "catalog.xlsx")
 _BASE_SYSTEM = (ROOT / "demo" / "agent_setup.md").read_text(encoding="utf-8")
-_VALID_FIELDS = ", ".join(cat.products[0].keys()) if cat.products else ""
 SYSTEM = (
     _BASE_SYSTEM
     + "\n\nTOOL-CALLING REQUIREMENT:\n"
     "- Always call `lookup_spec`, `compare`, or `filter_products` before answering.\n"
     "- Never answer any specification, comparison, recommendation, or refusal from memory.\n"
-    "- Use ONLY these exact canonical field names in `lookup_spec` and `compare`: "
-    f"{_VALID_FIELDS}.\n"
-    "- Never invent shorthand field names like `io`, `max_power_w`, or `ai_tops`.\n"
-    "- For bandwidth, check both `memory_bw_gbps` and `memory_bw_super_gbps`; for power, check "
-    "`power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`; for I/O & cameras, "
-    "check `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_budget_w`, `usb_ports`, `can_ports`, "
-    "`serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, "
-    "`mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`; for thermal, check `cooling`, "
-    "`temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`.\n"
-    "- If the user asks for an attribute absent from the catalog (such as price or lead time), verify via "
-    "`lookup_spec` and reply ONLY with the strict refusal sentence.\n"
-    "- Valid product_id slugs follow lowercase hyphenated names (e.g. `nvidia-jetson-orin-nano-8gb`, "
-    "`nvidia-jetson-orin-nx-16gb`, `aetina-aib-mn33-s1`). Use `filter_products()` to discover IDs if unsure.\n"
+    "- Use ONLY exact canonical field names (never invent `io`, `max_power_w`, or `ai_tops`):\n"
+    "  * Compute: `ai_tops_int8_base`, `ai_tops_int8_super`, `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, `cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
+    "  * Memory/Storage: `memory_gb`, `memory_type`, `memory_bw_gbps`, `memory_bw_super_gbps`, `storage_gb`\n"
+    "  * Power: `power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`, `poe_budget_w`, `power_input_v_min`, `power_input_v_max`\n"
+    "  * Thermal: `cooling`, `temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`\n"
+    "  * I/O & Cameras: `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_standard`, `usb_ports`, `can_ports`, `serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, `mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`\n"
+    "  * Identity/Mechanical: `product_type`, `lifecycle_status`, `form_factor`, `weight_g`, `dimensions_raw`, `ip_rating`, `compatible_modules`\n"
+    "- For bandwidth, check both `memory_bw_gbps` and `memory_bw_super_gbps`.\n"
+    "- Use the strict refusal sentence ONLY when the requested attribute itself is absent across all relevant catalog fields (like price or lead time).\n"
+    "- Valid product_id slugs are lowercase hyphenated (e.g. `nvidia-jetson-orin-nano-8gb`, `nvidia-jetson-orin-nx-16gb`, `aetina-aib-mn33-s1`). Call `filter_products()` if unsure.\n"
 )
 LOG: list[dict] = []
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
@@ -289,7 +285,7 @@ def main() -> None:
         (out_dir / f"query_{i}.md").write_text("\n".join(lines), encoding="utf-8")
         print(f"query {i}: {len(LOG)} tool call(s) written")
         if i < len(QUERIES):
-            time.sleep(1.0)
+            time.sleep(8.0 if use_groq else 1.0)
 
 
 if __name__ == "__main__":
