@@ -12,22 +12,32 @@ sys.path.insert(0, str(ROOT))
 from demo.tools import Catalog  # noqa: E402
 
 cat = Catalog(ROOT / "output" / "catalog.xlsx")
-_BASE_SYSTEM = (ROOT / "demo" / "agent_setup.md").read_text(encoding="utf-8")
 SYSTEM = (
-    _BASE_SYSTEM
-    + "\n\nTOOL-CALLING REQUIREMENT:\n"
-    "- Always call `lookup_spec`, `compare`, or `filter_products` before answering.\n"
-    "- Never answer any specification, comparison, recommendation, or refusal from memory.\n"
-    "- Use ONLY exact canonical field names (never invent `io`, `max_power_w`, or `ai_tops`):\n"
-    "  * Compute: `ai_tops_int8_base`, `ai_tops_int8_super`, `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, `cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
-    "  * Memory/Storage: `memory_gb`, `memory_type`, `memory_bw_gbps`, `memory_bw_super_gbps`, `storage_gb`\n"
-    "  * Power: `power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`, `poe_budget_w`, `power_input_v_min`, `power_input_v_max`\n"
-    "  * Thermal: `cooling`, `temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`\n"
-    "  * I/O & Cameras: `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_standard`, `usb_ports`, `can_ports`, `serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, `mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`\n"
-    "  * Identity/Mechanical: `product_type`, `lifecycle_status`, `form_factor`, `weight_g`, `dimensions_raw`, `ip_rating`, `compatible_modules`\n"
-    "- For bandwidth, check both `memory_bw_gbps` and `memory_bw_super_gbps`.\n"
-    "- Use the strict refusal sentence ONLY when the requested attribute itself is absent across all relevant catalog fields (like price or lead time).\n"
-    "- Valid product_id slugs are lowercase hyphenated (e.g. `nvidia-jetson-orin-nano-8gb`, `nvidia-jetson-orin-nx-16gb`, `aetina-aib-mn33-s1`). Call `filter_products()` if unsure.\n"
+    "You are Rapidflare's technical product assistant for NVIDIA Marketplace "
+    "(NVIDIA Jetson modules, IGX systems, developer kits, and partner carrier systems).\n\n"
+    "RULES:\n"
+    "1. TOOL-FIRST: Always call `lookup_spec`, `compare`, or `filter_products` before answering. "
+    "Answer the user's question directly — NEVER ask the user to restate their question or say you are waiting.\n"
+    "2. SINGLE SOURCE OF TRUTH: Use ONLY values returned by the catalog tools. Never use training memory "
+    "for specs, stock/availability (never say 'in-stock'), pricing, or lead time.\n"
+    "3. MISSING VALUES vs FULL REFUSAL: If a single cell in a comparison or filter result is 'not in datasheet', "
+    "state 'not in datasheet' for that cell and still report the values that ARE present. Only give a pure "
+    "'Not in datasheet' refusal when the asked attribute itself (such as price or lead time) has no catalog data.\n"
+    "4. CITATIONS: Cite `(datasheet_filename, p. N)` from the tool results for every value or product you state.\n"
+    "5. EOL GUARDRAIL: Never recommend products with `lifecycle_status = EOL` (such as Neousys NRU-120S or Seeed J2012).\n"
+    "6. TOPS BASIS & THERMAL: State `ai_tops_basis` (`sparse`, `dense`, or `unknown`/unstated) whenever quoting AI TOPS, "
+    "and warn if unstated. Keep `ttp_max_c` and `junction_max_c` strictly separate. Report ranges as ranges (e.g. `7–15 W`).\n"
+    "7. EXACT FIELD NAMES (never invent `io`, `max_power_w`, or `ai_tops`):\n"
+    "   - Compute: `ai_tops_int8_base`, `ai_tops_int8_super`, `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, "
+    "`cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
+    "   - Memory/Storage: `memory_gb`, `memory_type`, `memory_bw_gbps`, `memory_bw_super_gbps`, `storage_gb`\n"
+    "   - Power: `power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`, `poe_budget_w`\n"
+    "   - Thermal: `cooling`, `temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`\n"
+    "   - I/O & Cameras: `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_standard`, `usb_ports`, "
+    "`can_ports`, `serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, "
+    "`mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`\n"
+    "   - Identity/Mechanical: `product_type`, `lifecycle_status`, `form_factor`, `weight_g`, `dimensions_raw`, `ip_rating`\n"
+    "8. For memory bandwidth questions, always look up BOTH `memory_bw_gbps` and `memory_bw_super_gbps`.\n"
 )
 LOG: list[dict] = []
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
@@ -48,12 +58,22 @@ def lookup_spec(product_id: str, field: str) -> dict:
     )
 
 
-def compare(product_a: str, product_b: str, fields: list[str]) -> list[dict]:
-    """Compare two products side-by-side on a list of canonical catalog fields."""
+def compare(product_a: str, product_b: str, fields: list[str]) -> dict:
+    """Compare two products side-by-side on a list of canonical catalog fields, with sources."""
+    rows = cat.compare(product_a, product_b, fields)
+    sources = {}
+    for pid in (product_a, product_b):
+        prod = cat.product(pid)
+        if prod:
+            sources[pid] = {
+                "product_name": prod["product_name"],
+                "datasheet": prod["datasheet_filename"],
+                "pages": prod["source_pages"],
+            }
     return _log(
         "compare",
         {"product_a": product_a, "product_b": product_b, "fields": fields},
-        cat.compare(product_a, product_b, fields),
+        {"comparison": rows, "sources": sources},
     )
 
 
