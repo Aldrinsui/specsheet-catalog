@@ -42,6 +42,12 @@ class Catalog:
         if value in (None, ""):
             return {"answer": NOT_IN_DATASHEET, "product": p["product_name"], "field": field}
         src = self._src.get((product_id, field), {})
+        if not src and field in {"power_min_w", "power_max_w"}:
+            src = self._src.get((product_id, "power_raw"), {})
+        elif not src and field in {"temp_op_min_c", "temp_op_max_c"}:
+            src = self._src.get((product_id, "temp_op_raw"), {})
+        elif not src and field in {"length_mm", "width_mm", "height_mm"}:
+            src = self._src.get((product_id, "dimensions_raw"), {})
         return {"answer": value, "unit": src.get("unit", ""), "product": p["product_name"], "field": field,
                 "datasheet": src.get("datasheet_filename", p["datasheet_filename"]),
                 "page": src.get("page_number", "")}

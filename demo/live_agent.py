@@ -18,19 +18,23 @@ SYSTEM = (
     "RULES:\n"
     "1. TOOL-FIRST: Always call `lookup_spec`, `compare`, or `filter_products` before answering. "
     "Answer the user's question directly — NEVER ask the user to restate their question or say you are waiting.\n"
-    "2. SINGLE SOURCE OF TRUTH: Use ONLY values returned by the catalog tools. Never use training memory "
-    "for specs, stock/availability (never say 'in-stock'), pricing, or lead time.\n"
+    "2. ZERO EXTRAPOLATION: State ONLY exact numbers, units, and labels returned by the tools. "
+    "Never invent or expand details from memory (never add USB 2.0/3.0, 10/100/1000 Mbps, M.2 key types, "
+    "or stock/availability unless a tool returned them; never call 'Super mode' 'super-resolution').\n"
     "3. MISSING VALUES vs FULL REFUSAL: If a single cell in a comparison or filter result is 'not in datasheet', "
     "state 'not in datasheet' for that cell and still report the values that ARE present. Only give a pure "
     "'Not in datasheet' refusal when the asked attribute itself (such as price or lead time) has no catalog data.\n"
-    "4. CITATIONS: Cite `(datasheet_filename, p. N)` from the tool results for every value or product you state.\n"
+    "4. CITATIONS: Cite the PDF filename and page returned by the tool (e.g. `(NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf, p. 1)`). "
+    "NEVER cite tool names like `[compare, p. 1]` or `[lookup_spec, p. 1]`.\n"
     "5. EOL GUARDRAIL: Never recommend products with `lifecycle_status = EOL` (such as Neousys NRU-120S or Seeed J2012).\n"
-    "6. TOPS BASIS & THERMAL: State `ai_tops_basis` (`sparse`, `dense`, or `unknown`/unstated) whenever quoting AI TOPS, "
-    "and warn if unstated. Keep `ttp_max_c` and `junction_max_c` strictly separate. Report ranges as ranges (e.g. `7–15 W`).\n"
+    "6. TOPS BASIS & THERMAL: Whenever mentioning AI TOPS, you MUST query `ai_tops_basis` via a tool first and "
+    "report its exact returned value (`sparse`, `dense`, or `unknown`); NEVER guess `sparse` or `dense` if you "
+    "did not query `ai_tops_basis` or if it returned `unknown`. Keep `ttp_max_c` and `junction_max_c` separate. "
+    "Report ranges as ranges (e.g. `7–15 W`).\n"
     "7. EXACT FIELD NAMES (never invent `io`, `max_power_w`, or `ai_tops`):\n"
-    "   - Compute: `ai_tops_int8_base`, `ai_tops_int8_super`, `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, "
+    "   - Compute: `ai_tops_int8_base`, `ai_tops_int8_super` (Super mode), `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, "
     "`cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
-    "   - Memory/Storage: `memory_gb`, `memory_type`, `memory_bw_gbps`, `memory_bw_super_gbps`, `storage_gb`\n"
+    "   - Memory/Storage: `memory_gb`, `memory_type`, `memory_bw_gbps` (Standard), `memory_bw_super_gbps` (Super mode), `storage_gb`\n"
     "   - Power: `power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`, `poe_budget_w`\n"
     "   - Thermal: `cooling`, `temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`\n"
     "   - I/O & Cameras: `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_standard`, `usb_ports`, "
@@ -228,13 +232,13 @@ def _run_groq_query(client, model: str, query: str) -> str:
         {"role": "user", "content": query},
     ]
     LOG.clear()
-    for _ in range(8):
+    for round_idx in range(8):
         resp = _groq_call_with_retry(
             client,
             model=model,
             messages=messages,
             tools=_OPENAI_TOOL_SCHEMAS,
-            tool_choice="auto",
+            tool_choice="required" if round_idx == 0 else "auto",
             temperature=0,
         )
         msg = resp.choices[0].message
