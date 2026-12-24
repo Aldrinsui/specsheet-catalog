@@ -12,5 +12,5 @@
 | 2 | Pipeline | `ingest/export.py`, `ingest/runner.py`, initial run producing `output/` | done | 20/20 products, 0 failed, `product_id` collision check, cross-field overwrite warnings, atomic export, reconciliation PASS |
 | 3 | Lead + Schema + Pipeline | Real-data tuning (top unmapped labels, core `NEEDS_REVIEW` rows, `Sources.unit` populated) | done | Remaining unmapped labels kept in `Sources` as `extra_specs` by design; TOPS basis missing on most NVIDIA datasheets (flagged `NEEDS_REVIEW`, not guessed) |
 | 4 | Tests & QA | Hand-transcribed golden JSONs (from datasheet text layer) + resilience tests (`tests/`) | done | 33 pass with PDFs; 21 pass and 12 skip without; GitHub Actions CI configured |
-| 4 | Demo & Docs | Catalog tools (`lookup_spec`, `compare`, `filter`), 5 demo queries (`demo/demo_queries.md`), `demo/demo_pack.md`, `README.md` | done | Answers produced by deterministic catalog tools (`demo/tools.py`); no live LLM transcripts committed |
+| 4 | Demo & Docs | Catalog tools (`lookup_spec`, `compare`, `filter`), 5 demo queries (`demo/demo_queries.md`), `demo/demo_pack.md`, `README.md` | done | Deterministic tools + live tool-calling run (`openai/gpt-oss-120b` on `2026-12-24`, `demo/transcripts/`) verified |
 | 5 | Lead / Integrator | Mechanical no-AI/OCR check, clean rerun, reconciliation check, final gate | done | None |

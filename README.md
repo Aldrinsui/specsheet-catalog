@@ -148,7 +148,7 @@ Reviewing the generated [`output/catalog.xlsx`](output/catalog.xlsx) across all 
 - **Reconciliation**: 20 PDFs discovered → 20 products written, 0 failed (`PASS`).
 - **Validation status**: 2 `OK`, 5 `PARTIAL`, 13 `NEEDS_REVIEW`.
 - **Test suite**: 33 pass with PDFs; 21 pass and 12 skip without, covering 4 golden products (transcribed from datasheet text layer), resilience checks (reconciliation, `product_id` collision detection, subprocess per-file timeout, isolation, cache repair, versioned cache invalidation, dropped-row warnings, N/A overwrite guard, cross-field duplicate warnings, module thermal rule, `Sources.unit` provenance, AST no-AI import check), and unit parsers.
-- **Demo**: answers in [`demo/demo_queries.md`](demo/demo_queries.md) and [`demo/demo_pack.md`](demo/demo_pack.md) come from the deterministic catalog tools in `demo/tools.py` over `output/catalog.xlsx`; no live LLM transcripts are included in the repository.
+- **Demo**: deterministic catalog tool outputs live in [`demo/demo_queries.md`](demo/demo_queries.md) and [`demo/demo_pack.md`](demo/demo_pack.md), and live tool-calling transcripts (`demo/live_agent.py` bound to `demo/tools.py`, model `openai/gpt-oss-120b` via Groq, run `2026-12-24`) are committed in [`demo/transcripts/`](demo/transcripts/query_1.md) (requiring tool calls before answering).
 
 ---
 
@@ -158,7 +158,7 @@ Reviewing the generated [`output/catalog.xlsx`](output/catalog.xlsx) across all 
 config/       alias_map.csv · ignore_labels.csv · validation_rules.yaml
 ingest/       deterministic extraction, staging cache, normalization, validation, Excel export
 tests/        hand-verified golden JSONs · resilience tests · unit tests
-demo/         tools.py · run_queries.py · demo_queries.md · demo_pack.md · agent_setup.md
+demo/         tools.py · run_queries.py · live_agent.py · demo_queries.md · demo_pack.md · agent_setup.md · transcripts/
 output/       catalog.xlsx · unmapped_labels.csv · run_report.md
 ```
 

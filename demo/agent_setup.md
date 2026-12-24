@@ -29,5 +29,6 @@ RESPONSE STYLE:
 - Confirm briefly that `catalog.xlsx` is loaded and wait for the user's question.
 ```
 
-## Not Run in This Repository
-No live LLM call or transcript is stored in this repository. [`demo/run_queries.py`](run_queries.py) produces the deterministic answers in [`demo/demo_queries.md`](demo_queries.md) directly from the catalog tools in `demo/tools.py` without an API key.
+## Verification
+- **Deterministic tool output ([`demo/run_queries.py`](run_queries.py))**: writes [`demo/demo_queries.md`](demo_queries.md) directly from `demo/tools.py` without an API key.
+- **Live tool-calling run ([`demo/live_agent.py`](live_agent.py))**: executed on `2026-12-24` using `openai/gpt-oss-120b` (via Groq) with `tool_choice="required"` on turn 1 so every query calls `lookup_spec`, `compare`, or `filter_products` before answering; transcripts are committed under `demo/transcripts/query_1.md`–`query_5.md`.

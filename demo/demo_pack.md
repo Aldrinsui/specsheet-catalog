@@ -2,7 +2,7 @@
 
 **For:** Sales rep, before the Thursday demo call  
 **Catalog:** [`output/catalog.xlsx`](../output/catalog.xlsx) (`Catalog`, `Sources`, and `Audit` sheets — format explained in [README.md](../README.md))  
-**Tool Queries:** [`demo/demo_queries.md`](demo_queries.md) (generated directly from [`demo/tools.py`](tools.py); no live LLM transcript is stored here)
+**Tool Queries:** [`demo/demo_queries.md`](demo_queries.md) · **Live Tool-Calling Transcripts:** [`demo/transcripts/`](transcripts/query_1.md) (`openai/gpt-oss-120b`, `2026-12-24`)
 
 ---
 
