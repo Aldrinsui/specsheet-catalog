@@ -180,6 +180,12 @@ def _groq_call_with_retry(client, **kwargs):
     for attempt in range(_MAX_RETRIES + 1):
         try:
             return client.chat.completions.create(**kwargs)
+        except groq.NotFoundError:
+            available = [m.id for m in (client.models.list().data or [])]
+            raise SystemExit(
+                f"Groq model '{kwargs.get('model')}' is not available for this key. "
+                f"Export GROQ_MODEL to one of: {available}"
+            )
         except groq.APIStatusError as exc:
             if exc.status_code not in _RETRYABLE_STATUS_CODES or attempt == _MAX_RETRIES:
                 raise
