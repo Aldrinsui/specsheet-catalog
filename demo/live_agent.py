@@ -1,6 +1,7 @@
 """Run the 5 demo queries through a live LLM (Groq or Gemini) bound to demo/tools.py."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -276,6 +277,16 @@ def _run_groq_query(client, model: str, query: str) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run demo queries against Groq or Gemini.")
+    parser.add_argument(
+        "--queries",
+        type=int,
+        nargs="+",
+        default=list(range(1, len(QUERIES) + 1)),
+        help="1-based query numbers to run (default: 1 2 3 4 5).",
+    )
+    args = parser.parse_args()
+
     use_groq = bool(os.environ.get("GROQ_API_KEY")) and (
         os.environ.get("LLM_PROVIDER", "").lower() != "gemini"
     )
@@ -298,7 +309,9 @@ def main() -> None:
 
     out_dir = ROOT / "demo" / "transcripts"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for i, query in enumerate(QUERIES, 1):
+    selected = [i for i in args.queries if 1 <= i <= len(QUERIES)]
+    for pos, i in enumerate(selected):
+        query = QUERIES[i - 1]
         answer = runner(query)
         lines = [f"# Query {i}", "", f"**Query:** {query}", f"**Model:** {model}", "", "## Tool calls"]
         for call in LOG:
@@ -308,7 +321,7 @@ def main() -> None:
         lines += ["", "## Answer", "", answer, ""]
         (out_dir / f"query_{i}.md").write_text("\n".join(lines), encoding="utf-8")
         print(f"query {i}: {len(LOG)} tool call(s) written")
-        if i < len(QUERIES):
+        if pos + 1 < len(selected):
             time.sleep(8.0 if use_groq else 1.0)
 
 
