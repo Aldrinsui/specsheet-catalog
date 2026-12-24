@@ -13,11 +13,23 @@ from demo.tools import Catalog  # noqa: E402
 
 cat = Catalog(ROOT / "output" / "catalog.xlsx")
 _BASE_SYSTEM = (ROOT / "demo" / "agent_setup.md").read_text(encoding="utf-8")
+_VALID_FIELDS = ", ".join(cat.products[0].keys()) if cat.products else ""
 SYSTEM = (
     _BASE_SYSTEM
     + "\n\nTOOL-CALLING REQUIREMENT:\n"
     "- Always call `lookup_spec`, `compare`, or `filter_products` before answering.\n"
     "- Never answer any specification, comparison, recommendation, or refusal from memory.\n"
+    "- Use ONLY these exact canonical field names in `lookup_spec` and `compare`: "
+    f"{_VALID_FIELDS}.\n"
+    "- Never invent shorthand field names like `io`, `max_power_w`, or `ai_tops`.\n"
+    "- For bandwidth, check both `memory_bw_gbps` and `memory_bw_super_gbps`; for power, check "
+    "`power_min_w`, `power_max_w`, `power_raw`, `power_super_min_w`, `power_super_max_w`; for I/O & cameras, "
+    "check `ethernet_ports`, `ethernet_max_speed`, `poe_ports`, `poe_budget_w`, `usb_ports`, `can_ports`, "
+    "`serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, "
+    "`mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`; for thermal, check `cooling`, "
+    "`temp_op_min_c`, `temp_op_max_c`, `ttp_max_c`, `junction_max_c`.\n"
+    "- If the user asks for an attribute absent from the catalog (such as price or lead time), verify via "
+    "`lookup_spec` and reply ONLY with the strict refusal sentence.\n"
     "- Valid product_id slugs follow lowercase hyphenated names (e.g. `nvidia-jetson-orin-nano-8gb`, "
     "`nvidia-jetson-orin-nx-16gb`, `aetina-aib-mn33-s1`). Use `filter_products()` to discover IDs if unsure.\n"
 )

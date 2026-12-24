@@ -42,7 +42,7 @@ class Catalog:
         if value in (None, ""):
             return {"answer": NOT_IN_DATASHEET, "product": p["product_name"], "field": field}
         src = self._src.get((product_id, field), {})
-        return {"answer": value, "product": p["product_name"], "field": field,
+        return {"answer": value, "unit": src.get("unit", ""), "product": p["product_name"], "field": field,
                 "datasheet": src.get("datasheet_filename", p["datasheet_filename"]),
                 "page": src.get("page_number", "")}
 
