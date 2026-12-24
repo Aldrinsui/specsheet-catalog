@@ -1,8 +1,8 @@
 {
   "product_id": "neousys-nru-120s",
   "datasheet": "Neousys_NRU_120S_datasheet.pdf",
-  "verified_against": "datasheet text layer and rendered PDF page images",
-  "status": "verified against rendered PDF pages and text layer",
+  "verified_against": "datasheet text layer (pdftotext -layout) read row by row",
+  "status": "values transcribed from datasheet text layer",
   "expected": {
     "product_type": "carrier_system",
     "manufacturer": "Neousys",
