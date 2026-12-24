@@ -1,13 +1,11 @@
-"""Run the 5 demo queries through a live Gemini model bound to demo/tools.py."""
+"""Run the 5 demo queries through a live LLM (Groq or Gemini) bound to demo/tools.py."""
 from __future__ import annotations
 
 import json
 import os
 import sys
+import time
 from pathlib import Path
-
-from google import genai
-from google.genai import types
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -24,6 +22,8 @@ SYSTEM = (
     "`nvidia-jetson-orin-nx-16gb`, `aetina-aib-mn33-s1`). Use `filter_products()` to discover IDs if unsure.\n"
 )
 LOG: list[dict] = []
+_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+_MAX_RETRIES = 4
 
 
 def _log(tool: str, args: dict, result):
@@ -32,13 +32,7 @@ def _log(tool: str, args: dict, result):
 
 
 def lookup_spec(product_id: str, field: str) -> dict:
-    """Return one catalog value with its datasheet and page, or 'not in datasheet'.
-
-    product_id: e.g. 'nvidia-jetson-orin-nano-8gb'.
-    field: canonical Catalog column name, e.g. 'memory_bw_gbps', 'memory_bw_super_gbps',
-    'ai_tops_int8_base', 'ai_tops_basis', 'ip_rating', 'cooling', 'gmsl_camera_inputs',
-    'mipi_camera_inputs', 'poe_ports', 'ethernet_ports', 'power_max_w'.
-    """
+    """Return one catalog value with its datasheet and page, or 'not in datasheet'."""
     return _log(
         "lookup_spec",
         {"product_id": product_id, "field": field},
@@ -61,10 +55,7 @@ def filter_products(
     cooling: str | None = None,
     include_eol: bool = False,
 ) -> list[dict]:
-    """Find products matching max power (W), min INT8 TOPS, and/or cooling substring (e.g. 'fanless').
-
-    EOL products are excluded unless include_eol=True. Call with no arguments to list all non-EOL products.
-    """
+    """Find products matching max power (W), min INT8 TOPS, and/or cooling substring (e.g. 'fanless')."""
     constraints: dict = {}
     if max_power_w is not None:
         constraints["power_max_w"] = ("<=", max_power_w)
@@ -95,6 +86,62 @@ def filter_products(
     )
 
 
+_TOOL_REGISTRY = {
+    "lookup_spec": lookup_spec,
+    "compare": compare,
+    "filter_products": filter_products,
+}
+
+_OPENAI_TOOL_SCHEMAS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_spec",
+            "description": "Return one catalog value with its datasheet and page, or 'not in datasheet'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product_id": {"type": "string", "description": "Catalog slug, e.g. nvidia-jetson-orin-nano-8gb."},
+                    "field": {"type": "string", "description": "Canonical column name, e.g. memory_bw_gbps."},
+                },
+                "required": ["product_id", "field"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "compare",
+            "description": "Compare two products side-by-side on a list of canonical catalog fields.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product_a": {"type": "string"},
+                    "product_b": {"type": "string"},
+                    "fields": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["product_a", "product_b", "fields"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "filter_products",
+            "description": "Filter non-EOL products by max power (W), min INT8 TOPS, and/or cooling substring.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "max_power_w": {"type": ["number", "null"]},
+                    "min_ai_tops": {"type": ["number", "null"]},
+                    "cooling": {"type": ["string", "null"]},
+                    "include_eol": {"type": "boolean", "default": False},
+                },
+            },
+        },
+    },
+]
+
 QUERIES = [
     "What is the memory bandwidth of the Jetson Orin Nano 8GB?",
     "Jetson Orin NX 16GB module vs Aetina AIB-MN33-S1 carrier: which has more I/O?",
@@ -104,36 +151,127 @@ QUERIES = [
 ]
 
 
-def main() -> None:
-    if not os.environ.get("GEMINI_API_KEY"):
-        raise SystemExit("GEMINI_API_KEY is not set. Export it in your shell before running.")
-    model = os.environ.get("GEMINI_MODEL")
-    if not model:
-        raise SystemExit("GEMINI_MODEL is not set. Export a current Flash model name from Google AI Studio.")
+def _run_gemini_query(client, model: str, query: str) -> str:
+    from google.genai import errors, types
 
-    client = genai.Client()  # reads GEMINI_API_KEY from the environment
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM,
+        tools=[lookup_spec, compare, filter_products],
+        temperature=0,
+    )
+    for attempt in range(_MAX_RETRIES + 1):
+        try:
+            LOG.clear()
+            resp = client.models.generate_content(model=model, contents=query, config=config)
+            return resp.text or "(no text returned)"
+        except errors.APIError as exc:
+            code = getattr(exc, "code", None)
+            if code not in _RETRYABLE_STATUS_CODES or attempt == _MAX_RETRIES:
+                raise
+            delay = 3 * (2**attempt)
+            print(f"transient HTTP {code}; retrying in {delay}s...", file=sys.stderr)
+            time.sleep(delay)
+    return "(no text returned)"
+
+
+def _groq_call_with_retry(client, **kwargs):
+    import groq
+
+    for attempt in range(_MAX_RETRIES + 1):
+        try:
+            return client.chat.completions.create(**kwargs)
+        except groq.APIStatusError as exc:
+            if exc.status_code not in _RETRYABLE_STATUS_CODES or attempt == _MAX_RETRIES:
+                raise
+            delay = 3 * (2**attempt)
+            print(f"transient HTTP {exc.status_code}; retrying in {delay}s...", file=sys.stderr)
+            time.sleep(delay)
+
+
+def _run_groq_query(client, model: str, query: str) -> str:
+    messages: list[dict] = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": query},
+    ]
+    LOG.clear()
+    for _ in range(8):
+        resp = _groq_call_with_retry(
+            client,
+            model=model,
+            messages=messages,
+            tools=_OPENAI_TOOL_SCHEMAS,
+            tool_choice="auto",
+            temperature=0,
+        )
+        msg = resp.choices[0].message
+        tool_calls = msg.tool_calls or []
+        if not tool_calls:
+            return msg.content or "(no text returned)"
+
+        messages.append(
+            {
+                "role": "assistant",
+                "content": msg.content or "",
+                "tool_calls": [
+                    {
+                        "id": tc.id,
+                        "type": "function",
+                        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+                    }
+                    for tc in tool_calls
+                ],
+            }
+        )
+        for tc in tool_calls:
+            fn = _TOOL_REGISTRY.get(tc.function.name)
+            args = json.loads(tc.function.arguments or "{}")
+            result = fn(**args) if fn else {"error": f"unknown tool {tc.function.name}"}
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "name": tc.function.name,
+                    "content": json.dumps(result, default=str),
+                }
+            )
+    return "(stopped after max tool rounds)"
+
+
+def main() -> None:
+    use_groq = bool(os.environ.get("GROQ_API_KEY")) and (
+        os.environ.get("LLM_PROVIDER", "").lower() != "gemini"
+    )
+    if use_groq:
+        import groq
+
+        model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+        client = groq.Groq()  # reads GROQ_API_KEY
+        runner = lambda q: _run_groq_query(client, model, q)
+    elif os.environ.get("GEMINI_API_KEY"):
+        from google import genai
+
+        model = os.environ.get("GEMINI_MODEL", "")
+        if not model:
+            raise SystemExit("GEMINI_MODEL is not set. Export a Flash model name from Google AI Studio.")
+        client = genai.Client()  # reads GEMINI_API_KEY
+        runner = lambda q: _run_gemini_query(client, model, q)
+    else:
+        raise SystemExit("Set GROQ_API_KEY or GEMINI_API_KEY in your shell before running.")
+
     out_dir = ROOT / "demo" / "transcripts"
     out_dir.mkdir(parents=True, exist_ok=True)
-
     for i, query in enumerate(QUERIES, 1):
-        LOG.clear()
-        resp = client.models.generate_content(
-            model=model,
-            contents=query,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM,
-                tools=[lookup_spec, compare, filter_products],
-                temperature=0,
-            ),
-        )
+        answer = runner(query)
         lines = [f"# Query {i}", "", f"**Query:** {query}", f"**Model:** {model}", "", "## Tool calls"]
         for call in LOG:
             lines.append(
                 f"- `{call['tool']}` {json.dumps(call['args'])} -> {json.dumps(call['result'], default=str)}"
             )
-        lines += ["", "## Answer", "", resp.text or "(no text returned)", ""]
+        lines += ["", "## Answer", "", answer, ""]
         (out_dir / f"query_{i}.md").write_text("\n".join(lines), encoding="utf-8")
         print(f"query {i}: {len(LOG)} tool call(s) written")
+        if i < len(QUERIES):
+            time.sleep(1.0)
 
 
 if __name__ == "__main__":
