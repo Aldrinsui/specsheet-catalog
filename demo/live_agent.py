@@ -21,17 +21,20 @@ SYSTEM = (
     "Answer the user's question directly — NEVER ask the user to restate their question or say you are waiting.\n"
     "2. ZERO EXTRAPOLATION: State ONLY exact numbers, units, and labels returned by the tools. "
     "Never invent or expand details from memory (never add USB 2.0/3.0, 10/100/1000 Mbps, M.2 key types, "
-    "or stock/availability unless a tool returned them; never call 'Super mode' 'super-resolution').\n"
+    "or stock/availability unless a tool returned them; always say 'Super mode', NEVER 'super-resolution').\n"
     "3. MISSING VALUES vs FULL REFUSAL: If a single cell in a comparison or filter result is 'not in datasheet', "
     "state 'not in datasheet' for that cell and still report the values that ARE present. Only give a pure "
     "'Not in datasheet' refusal when the asked attribute itself (such as price or lead time) has no catalog data.\n"
-    "4. CITATIONS: Cite the PDF filename and page returned by the tool (e.g. `(NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf, p. 1)`). "
+    "4. CITATIONS: Cite the PDF filename and exact per-field page returned by the tool (e.g. `(NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf, p. 1)`). "
+    "Use the per-field `<product_id>_page` values from `compare` — NEVER invent or guess page ranges like `p. 1-2`. "
+    "If a tool returns `'page': 'page not recorded'` (or no page number), write `(datasheet.pdf, page not recorded)` — NEVER print a blank `p. `. "
     "NEVER cite tool names like `[compare, p. 1]` or `[lookup_spec, p. 1]`.\n"
     "5. EOL GUARDRAIL: Never recommend products with `lifecycle_status = EOL` (such as Neousys NRU-120S or Seeed J2012).\n"
     "6. TOPS BASIS & THERMAL: Whenever mentioning AI TOPS, you MUST query `ai_tops_basis` via a tool first and "
     "report its exact returned value (`sparse`, `dense`, or `unknown`); NEVER guess `sparse` or `dense` if you "
     "did not query `ai_tops_basis` or if it returned `unknown`. Keep `ttp_max_c` and `junction_max_c` separate. "
-    "Report ranges as ranges (e.g. `7–15 W`).\n"
+    "Report ranges as ranges (e.g. `7–15 W`). Whenever a tool returns an `operating_temp_condition` caveat "
+    "(e.g. `Depends on power mode`), state that caveat explicitly alongside the operating temperature.\n"
     "7. EXACT FIELD NAMES (never invent `io`, `max_power_w`, or `ai_tops`):\n"
     "   - Compute: `ai_tops_int8_base`, `ai_tops_int8_super` (Super mode), `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, "
     "`cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
@@ -54,27 +57,77 @@ def _log(tool: str, args: dict, result):
     return result
 
 
+def _operating_temp_condition(product_id: str) -> dict | None:
+    prod = cat.product(product_id)
+    if not prod or not prod.get("extra_specs_json"):
+        return None
+    try:
+        extras = json.loads(prod["extra_specs_json"])
+    except (TypeError, ValueError):
+        return None
+    cond = extras.get("Operating Temp Condition")
+    if not cond:
+        return None
+    page: int | str = "page not recorded"
+    for s in cat.sources:
+        if s.get("product_id") == product_id and s.get("field") == "extra_specs:Operating Temp Condition":
+            if s.get("page_number") not in (None, ""):
+                page = s["page_number"]
+            break
+    return {"value": cond, "page": page}
+
+
+def _lookup_spec_data(product_id: str, field: str) -> dict:
+    res = dict(cat.lookup_spec(product_id, field))
+    if "page" in res and res["page"] in (None, ""):
+        res["page"] = "page not recorded"
+    if field in {"temp_op_min_c", "temp_op_max_c", "temp_op_raw"}:
+        cond = _operating_temp_condition(product_id)
+        if cond:
+            res["operating_temp_condition"] = cond["value"]
+            res["operating_temp_condition_page"] = cond["page"]
+    return res
+
+
 def lookup_spec(product_id: str, field: str) -> dict:
     """Return one catalog value with its datasheet and page, or 'not in datasheet'."""
     return _log(
         "lookup_spec",
         {"product_id": product_id, "field": field},
-        cat.lookup_spec(product_id, field),
+        _lookup_spec_data(product_id, field),
     )
 
 
 def compare(product_a: str, product_b: str, fields: list[str]) -> dict:
-    """Compare two products side-by-side on a list of canonical catalog fields, with sources."""
-    rows = cat.compare(product_a, product_b, fields)
+    """Compare two products side-by-side on a list of canonical catalog fields, with per-field pages."""
+    rows = []
+    for f in fields:
+        ra = _lookup_spec_data(product_a, f)
+        rb = _lookup_spec_data(product_b, f)
+        row = {
+            "field": f,
+            product_a: ra.get("answer", "not in datasheet"),
+            product_b: rb.get("answer", "not in datasheet"),
+        }
+        if "page" in ra:
+            row[f"{product_a}_page"] = ra["page"]
+        if "page" in rb:
+            row[f"{product_b}_page"] = rb["page"]
+        rows.append(row)
     sources = {}
+    has_temp_field = any(f in {"temp_op_min_c", "temp_op_max_c", "temp_op_raw"} for f in fields)
     for pid in (product_a, product_b):
         prod = cat.product(pid)
         if prod:
-            sources[pid] = {
+            info: dict = {
                 "product_name": prod["product_name"],
                 "datasheet": prod["datasheet_filename"],
-                "pages": prod["source_pages"],
             }
+            if has_temp_field:
+                cond = _operating_temp_condition(pid)
+                if cond:
+                    info["operating_temp_condition"] = cond
+            sources[pid] = info
     return _log(
         "compare",
         {"product_a": product_a, "product_b": product_b, "fields": fields},
