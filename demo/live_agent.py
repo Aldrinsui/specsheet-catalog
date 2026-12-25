@@ -33,8 +33,8 @@ SYSTEM = (
     "6. TOPS BASIS & THERMAL: Whenever mentioning AI TOPS, you MUST query `ai_tops_basis` via a tool first and "
     "report its exact returned value (`sparse`, `dense`, or `unknown`); NEVER guess `sparse` or `dense` if you "
     "did not query `ai_tops_basis` or if it returned `unknown`. Keep `ttp_max_c` and `junction_max_c` separate. "
-    "Report ranges as ranges (e.g. `7–15 W`). Whenever a tool returns an `operating_temp_condition` caveat "
-    "(e.g. `Depends on power mode`), state that caveat explicitly alongside the operating temperature.\n"
+    "Report ranges as ranges (e.g. `7–15 W`). Whenever a tool returns `operating_temp_condition` "
+    "or `<product>_operating_temp_condition` (e.g. `Depends on power mode`), state that caveat explicitly alongside the temperature.\n"
     "7. EXACT FIELD NAMES (never invent `io`, `max_power_w`, or `ai_tops`):\n"
     "   - Compute: `ai_tops_int8_base`, `ai_tops_int8_super` (Super mode), `ai_tops_basis`, `ai_fp4_tflops`, `fp32_tflops`, "
     "`cpu_cores`, `gpu_cuda_cores`, `tensor_cores`, `gpu_architecture`\n"
@@ -45,7 +45,8 @@ SYSTEM = (
     "`can_ports`, `serial_ports`, `digital_io_channels`, `m2_slots`, `mpcie_slots`, `hdmi`, `displayport`, "
     "`mipi_camera_inputs`, `gmsl_camera_inputs`, `wifi_bt`, `cellular`\n"
     "   - Identity/Mechanical: `product_type`, `lifecycle_status`, `form_factor`, `weight_g`, `dimensions_raw`, `ip_rating`\n"
-    "8. For memory bandwidth questions, always look up BOTH `memory_bw_gbps` and `memory_bw_super_gbps`.\n"
+    "8. For memory bandwidth questions, always report BOTH Standard (`memory_bw_gbps`) and Super mode "
+    "(`memory_bw_super_gbps` / `super_mode_memory_bw_gbps`) when present.\n"
 )
 LOG: list[dict] = []
 _RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
@@ -77,7 +78,7 @@ def _operating_temp_condition(product_id: str) -> dict | None:
     return {"value": cond, "page": page}
 
 
-def _lookup_spec_data(product_id: str, field: str) -> dict:
+def _lookup_spec_data(product_id: str, field: str, *, include_related: bool = True) -> dict:
     res = dict(cat.lookup_spec(product_id, field))
     if "page" in res and res["page"] in (None, ""):
         res["page"] = "page not recorded"
@@ -86,6 +87,17 @@ def _lookup_spec_data(product_id: str, field: str) -> dict:
         if cond:
             res["operating_temp_condition"] = cond["value"]
             res["operating_temp_condition_page"] = cond["page"]
+    elif include_related and field == "memory_bw_gbps":
+        sup = _lookup_spec_data(product_id, "memory_bw_super_gbps", include_related=False)
+        if sup.get("answer") != "not in datasheet":
+            res["super_mode_memory_bw_gbps"] = sup["answer"]
+            res["super_mode_unit"] = sup.get("unit", "GB/s")
+            res["super_mode_page"] = sup.get("page", "page not recorded")
+    elif include_related and field in {"ai_tops_int8_base", "ai_tops_int8_super"}:
+        basis = _lookup_spec_data(product_id, "ai_tops_basis", include_related=False)
+        if basis.get("answer") != "not in datasheet":
+            res["ai_tops_basis"] = basis["answer"]
+            res["ai_tops_basis_page"] = basis.get("page", "page not recorded")
     return res
 
 
@@ -102,8 +114,8 @@ def compare(product_a: str, product_b: str, fields: list[str]) -> dict:
     """Compare two products side-by-side on a list of canonical catalog fields, with per-field pages."""
     rows = []
     for f in fields:
-        ra = _lookup_spec_data(product_a, f)
-        rb = _lookup_spec_data(product_b, f)
+        ra = _lookup_spec_data(product_a, f, include_related=False)
+        rb = _lookup_spec_data(product_b, f, include_related=False)
         row = {
             "field": f,
             product_a: ra.get("answer", "not in datasheet"),
@@ -111,8 +123,12 @@ def compare(product_a: str, product_b: str, fields: list[str]) -> dict:
         }
         if "page" in ra:
             row[f"{product_a}_page"] = ra["page"]
+        if "operating_temp_condition" in ra:
+            row[f"{product_a}_operating_temp_condition"] = ra["operating_temp_condition"]
         if "page" in rb:
             row[f"{product_b}_page"] = rb["page"]
+        if "operating_temp_condition" in rb:
+            row[f"{product_b}_operating_temp_condition"] = rb["operating_temp_condition"]
         rows.append(row)
     sources = {}
     has_temp_field = any(f in {"temp_op_min_c", "temp_op_max_c", "temp_op_raw"} for f in fields)
