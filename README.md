@@ -29,35 +29,9 @@ python -m demo.run_queries
 
 ## Pipeline Architecture
 
-```mermaid
-flowchart LR
-    subgraph S1["1. Extract & Cache"]
-        direction TB
-        PDFs["Datasheet PDFs"] --> Discover["discover.py (SHA-256)"]
-        Discover --> Hit{"Raw cache hit?"}
-        Hit -- "Miss" --> Pool["Subprocess pool (--workers, --timeout)"]
-        Pool --> Stage["stage.py (atomic write)"]
-        Hit -- "Hit" --> Cache["staging/raw (sha256_v2.json)"]
-        Stage --> Cache
-    end
+[![Pipeline Architecture](docs/pipeline-architecture.svg)](docs/architecture.md)
 
-    subgraph S2["2. Normalize & Validate"]
-        direction TB
-        Normalize["normalize/ (labels, units, rules)"] --> Validate["validate.py (validation_rules.yaml)"]
-        Validate --> Reconcile{"Reconcile (100% PDFs)"}
-    end
-
-    subgraph S3["3. Export & Agent"]
-        direction TB
-        Export["export.py"] --> Xlsx["catalog.xlsx (Catalog, Sources, Audit)"]
-        Export --> Reports["unmapped_labels.csv + run_report.md"]
-        Xlsx --> Tools["demo/tools.py (lookup, compare, filter)"]
-        Tools --> Agent["LLM Agent (phrasing only)"]
-    end
-
-    Cache --> Normalize
-    Reconcile --> Export
-```
+**[Open standalone Pipeline Architecture page](docs/architecture.md)** · **[View full-size SVG](docs/pipeline-architecture.svg)**
 
 - **Per-PDF isolation**: each cache miss runs in an isolated subprocess with a timeout (`--timeout`); failures or timeouts are recorded as `FAILED` in `Audit` so one bad PDF never stalls or aborts the batch.
 - **Reconciliation invariant**: every discovered PDF must map to a unique `ProductRecord` (or `FAILED` in `Audit`), and `product_id` collisions fail the run with both filenames recorded.
