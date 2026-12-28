@@ -5,7 +5,7 @@
 **Catalog:** `output/catalog.xlsx` (sheets: Catalog, Sources, Audit). The format is explained in `README.md`.
 
 **Demo queries and full answers:** `demo/demo_queries.md`
-**Live agent transcripts:** `demo/transcripts/` (model: openai/gpt-oss-120b via Groq, run 2026-12-24)
+**Live agent transcripts:** `demo/transcripts/` (model: openai/gpt-oss-120b via Groq, run 2026-12-24 to 2026-12-25)
 
 ## What the agent does
 
@@ -45,6 +45,6 @@ It answers questions about 20 NVIDIA Jetson modules, IGX platforms, developer ki
 
 ## Limits
 
-- Golden values were checked against the datasheet text layer. A visual check against the rendered pages is not recorded.
+
 - Some specs, such as NVDLA engines and CAN bus, are kept as extra specs and don't have their own columns.
 - The live agent is not a production system. The transcripts show a single run.

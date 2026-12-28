@@ -147,7 +147,7 @@ These are not handled, and each one is flagged rather than guessed.
 
 - **Reconciliation:** 20 PDFs discovered, 20 products written, 0 failed. PASS.
 - **Status:** 2 OK, 5 PARTIAL, 13 NEEDS_REVIEW.
-- **Tests:** 33 pass with the PDFs; 21 pass and 12 skip without. They cover four golden products (values checked against the datasheet text layer), reconciliation, collision detection, per-file timeout, cache repair and versioning, dropped-row and duplicate-field warnings, the N/A overwrite guard, the module thermal rule, Sources unit provenance, an AST check for AI imports, and unit parsers.
+- **Tests:** 33 pass with the PDFs; 21 pass and 12 skip without. They cover four golden products (values checked against the rendered PDF pages by aldrin on 26/12/2026), reconciliation, collision detection, per-file timeout, cache repair and versioning, dropped-row and duplicate-field warnings, the N/A overwrite guard, the module thermal rule, Sources unit provenance, an AST check for AI imports, and unit parsers.
 - **Demo:** deterministic tool outputs are in [demo/demo_queries.md](demo/demo_queries.md) and [demo/demo_pack.md](demo/demo_pack.md). Live transcripts are in [demo/transcripts/](demo/transcripts/): `demo/live_agent.py` binds the model (openai/gpt-oss-120b via Groq, run 2026-12-24 to 2026-12-25) to `demo/tools.py`, and each answer requires tool calls first.
 
 ## Repository layout
